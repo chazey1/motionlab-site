@@ -72,14 +72,11 @@
     Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) so.observe(s); });
   } else { $$(".rv").forEach(function (el) { el.classList.add("in"); }); }
 
-  /* ---------- hero video: always playing in the background ---------- */
-  var hv = $("#hv");
-  if (hv) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) hv.pause();
-    else { var pl = hv.play(); if (pl && pl.catch) pl.catch(function () {}); }
-    hv.addEventListener("error", function () { hv.style.display = "none"; }, true);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden && !hv.ended && hv.paused && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { var p2 = hv.play(); if (p2 && p2.catch) p2.catch(function () {}); } });
-  }
+  /* ---------- hero: YouTube background (muted, looping). Reduced-motion users get the still thumbnail. ---------- */
+  (function () {
+    var f = $("#hv"); if (!f) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) f.remove();
+  })();
 
   /* ---------- client logo marquee ---------- */
   (function () {
