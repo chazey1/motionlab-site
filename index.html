@@ -92,21 +92,22 @@
 <!-- WORK -->
 <section id="work" style="padding-top:20px">
   <div class="wrap">
-    <div class="head rv"><span class="tag">Our work</span><h2 class="title">Straight from the timeline</h2><p class="lead">Tap any clip to play. More examples for every tier are posted in our Discord.</p>
+    <div class="head rv"><span class="tag">Our work</span><h2 class="title">Straight from the timeline</h2><p class="lead">Tap any clip to play. More examples for every tier are posted in our Discord.</p><p class="lead" id="noex" hidden style="margin-top:14px">Example videos are being updated. See the latest in our Discord.</p>
       <div class="tabs" role="tablist" style="margin:28px 0 0"><button role="tab" aria-selected="true" data-tab="shorts">Shorts</button><button role="tab" aria-selected="false" data-tab="long">Long-form</button></div>
     </div>
 
     <div id="tab-shorts" role="tabpanel">
       <div class="tier rv"><h3>Tier 01 <em>Starter Cut · $5</em></h3><p>AI voiceover included by default. Human voiceover is +$0.60.</p>
-        <div class="vgrid" data-videos="videos/tier1-sample-1.mp4|Tier 1 sample"></div></div>
+        <div class="vgrid" data-prefix="exampletierone" data-label="Tier 1 example"></div></div>
       <div class="tier rv"><h3>Tier 02 <em>Enhanced Cut · $7</em></h3><p>Advanced animations and transitions on top of Tier 01.</p>
-        <div class="vgrid" data-videos="videos/tier2-sample-1.mp4|Tier 2 sample 1;videos/tier2-sample-2.mp4|Tier 2 sample 2;videos/tier2-sample-3.mp4|Tier 2 sample 3"></div></div>
+        <div class="vgrid" data-prefix="exampletiertwo" data-label="Tier 2 example"></div></div>
       <div class="tier rv" style="margin-bottom:0"><h3>Tier 03 <em>Premium Cut · $10</em></h3><p>Full cinematic grade and effects. Our highest short-form tier.</p>
-        <div class="vgrid" data-videos="videos/premium-sample-1.mp4|Tier 3 sample 1;videos/premium-sample-2.mp4|Tier 3 sample 2"></div></div>
+        <div class="vgrid" data-prefix="exampletierthree" data-label="Tier 3 example"></div></div>
     </div>
 
     <div id="tab-long" role="tabpanel" hidden>
-      <div class="lgrid">
+      <div class="lgrid" id="lglocal" data-prefix="examplelongform" data-label="Long-form example"></div>
+      <div class="lgrid" id="lgdrive">
         <div class="card lcard"><div class="ratio"><iframe src="about:blank" data-src="https://drive.google.com/file/d/1PdFsxKZ2n5I55GTJ-Cwjvv7RRZ0Ixmi6/preview" allow="autoplay" allowfullscreen title="Long-form intro sample 1"></iframe></div><p>Intro sample 1</p></div>
         <div class="card lcard"><div class="ratio"><iframe src="about:blank" data-src="https://drive.google.com/file/d/1M-QXNtpeH4ivQ4bbtX9WFHolrYhPP4YL/preview" allow="autoplay" allowfullscreen title="Long-form intro sample 2"></iframe></div><p>Intro sample 2</p></div>
         <div class="card lcard"><div class="ratio"><iframe src="about:blank" data-src="https://drive.google.com/file/d/17w1dpuhOzGHzqrkf5u5_uZEIStw9dV8-/preview" allow="autoplay" allowfullscreen title="Full long-form video"></iframe></div><p>Full video</p></div>
