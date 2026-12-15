@@ -1,297 +1,223 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ff4444">
-<meta name="description" content="MotionLab edits trailers, recaps, and promos for Minecraft server owners, content creators, and business owners. Shorts and long-form, handled.">
+<meta name="theme-color" content="#e11d2e">
+<meta name="description" content="MotionLab edits shorts, long-form videos and server trailers for Minecraft server owners, content creators and brands. Order online, track your order, 2–3 day turnaround.">
+<meta property="og:title" content="MotionLab — Video editing for Minecraft servers, creators & brands">
+<meta property="og:description" content="Shorts, long-form and trailers that get your server noticed. 55+ happy clients.">
+<meta property="og:type" content="website">
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180x180.png?v=2">
 <link rel="manifest" href="site.webmanifest">
-<title>MotionLab — Video Editing for Minecraft Servers, Creators & Brands</title>
-<style>
-:root{--bg:#0b0b0d;--card:#151518;--line:#26262b;--tx:#f2f2f4;--mu:#9a9aa3;--ac:#ff4444}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:inherit;text-decoration:none}
-.w{max-width:1100px;margin:0 auto;padding:0 20px}
-nav{position:sticky;top:0;z-index:9;background:rgba(11,11,13,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .w{display:flex;align-items:center;justify-content:space-between;height:60px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.08em}
-.logo img{height:28px}
-nav ul{display:flex;gap:22px;list-style:none;font-size:14px;color:var(--mu)}
-nav ul a:hover{color:var(--tx)}
-.btn{display:inline-block;background:var(--ac);color:#fff;padding:12px 22px;border-radius:10px;font-weight:700}
-.btn.o{background:none;border:1px solid var(--line)}
-.hero{padding:90px 0 60px;text-align:center}
-.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.08;max-width:800px;margin:0 auto 16px}
-.hero p{color:var(--mu);max-width:560px;margin:0 auto 8px}
-.hero .cta{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.stats{display:flex;justify-content:center;gap:48px;margin-top:50px;flex-wrap:wrap}
-.stats b{display:block;font-size:26px;color:var(--ac)}
-.stats span{color:var(--mu);font-size:13px}
-.trust{text-align:center;padding:20px 0 10px;color:var(--mu);font-size:13px}
-.trust div{display:flex;gap:30px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:14px}
-.trust img{height:34px;opacity:.75}
-section{padding:70px 0}
-.eye{color:var(--ac);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-h2{font-size:clamp(26px,4vw,38px);margin:6px 0 10px}
-.sub{color:var(--mu);margin-bottom:30px}
-.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative}
-.c.hot{border-color:var(--ac)}
-.tag{position:absolute;top:-10px;right:16px;background:var(--ac);font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
-.c h3{font-size:18px;margin-bottom:4px}
-.pr{font-size:28px;font-weight:800;margin:6px 0 12px}
-.pr small{font-size:13px;color:var(--mu);font-weight:500}
-.c ul{list-style:none;color:var(--mu);font-size:14px}
-.c li{padding:3px 0}
-.c li:before{content:"✓ ";color:var(--ac)}
-.rv .st{color:#ffb800;letter-spacing:2px;font-size:14px}
-.rv p{margin:8px 0;font-size:14px}
-.rv small{color:var(--mu)}
-.sum{color:var(--mu);margin:-18px 0 24px}
-.sum b{color:#ffb800}
-#more{margin:24px auto 0;display:block;cursor:pointer;border:1px solid var(--line);background:none;color:var(--tx);padding:12px 22px;border-radius:10px;font-size:15px}
-.hid{display:none}
-h3.t{margin:34px 0 4px;font-size:20px}
-.vs{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
-video{width:100%;border-radius:12px;background:#000;max-height:520px}
-.soon{color:var(--mu);font-size:14px;margin-top:10px}
-.soon a,.lf a.u{color:var(--ac)}
-.lf{background:linear-gradient(180deg,#14090a,var(--bg));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.lf .vs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.fr{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}
-.fr.v{padding-top:177.78%}
-.fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.cap{font-size:13px;color:var(--mu);margin-top:8px}
-.big{display:flex;gap:30px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:30px}
-.cta2{text-align:center;padding:90px 0}
-footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mu);font-size:13px}
-footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:700px){nav ul{display:none}}
-
-.js .rev{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
-.js .rev.in{opacity:1;transform:none}
-.hero{position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;width:520px;height:520px;left:50%;top:-180px;margin-left:-260px;background:radial-gradient(circle,rgba(255,68,68,.28),transparent 65%);animation:glow 7s ease-in-out infinite;pointer-events:none}
-.hero .w{position:relative}
-@keyframes glow{0%,100%{transform:scale(1) translateY(0);opacity:.7}50%{transform:scale(1.25) translateY(30px);opacity:1}}
-.hero h1{animation:up .9s .05s both}.hero p{animation:up .9s .2s both}.hero .cta{animation:up .9s .35s both}.stats{animation:up .9s .5s both}
-@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.c{transition:transform .3s,border-color .3s,box-shadow .3s}
-.c:hover{transform:translateY(-6px);border-color:var(--ac);box-shadow:0 14px 34px rgba(255,68,68,.14)}
-.btn{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,68,68,.4)}
-.btn:not(.o):after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:shine 3.5s infinite}
-@keyframes shine{0%,60%{left:-70%}100%{left:130%}}
-.tag{animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.08)}}
-.trust img{transition:opacity .3s,transform .3s}.trust img:hover{opacity:1;transform:scale(1.1)}
-video,.fr{transition:transform .3s,box-shadow .3s}video:hover,.fr:hover{transform:scale(1.02);box-shadow:0 10px 30px rgba(255,68,68,.18)}
-nav ul a{position:relative}nav ul a:after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--ac);transition:width .3s}nav ul a:hover:after{width:100%}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.js .rev{opacity:1;transform:none}}
-
-.hero{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);display:flex;align-items:center;justify-content:center;padding:70px 0;background:#000}
-.hero:before{display:none}
-.hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
-.hs{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(8,8,10,.78) 0%,rgba(8,8,10,.6) 55%,rgba(8,8,10,.7) 100%),linear-gradient(180deg,rgba(11,11,13,.35) 0%,rgba(11,11,13,0) 40%,var(--bg) 100%)}
-.hero .w{z-index:2;width:100%}
-.hero h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.65)}
-.hero p{color:#ececf0;text-shadow:0 1px 14px rgba(0,0,0,.8)}
-.hero .btn.o{border-color:rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff}
-.hero .btn.o:hover{background:rgba(255,255,255,.12)}
-.hero .stats span{color:#d8d8de;text-shadow:0 1px 10px rgba(0,0,0,.8)}
-
-body{overflow-x:clip}
-.mb{display:none;background:none;border:1px solid var(--line);color:var(--tx);border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer}
-@media(max-width:700px){
-.w{padding:0 16px}
-nav .w{gap:10px}.logo{margin-right:auto;font-size:15px}.logo img{height:24px}
-nav .btn{padding:9px 14px;font-size:14px}
-.mb{display:block}
-nav ul{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
-body.mo nav ul{display:flex}
-nav ul a{display:block;padding:15px 20px;font-size:16px}
-nav ul a:after{display:none}
-.hero{padding:48px 0 40px}
-.hero h1{font-size:clamp(30px,9vw,40px)}
-.hero .cta{flex-direction:column;align-items:stretch}.hero .cta .btn{text-align:center}
-.stats{gap:20px 28px;margin-top:34px}.stats b{font-size:22px}
-section{padding:48px 0}.cta2{padding:56px 0}
-.g{grid-template-columns:1fr}
-.vs,.lf .vs{grid-template-columns:1fr}
-.vs>div{max-width:300px;width:100%;margin:0 auto}
-.lf .vs>div{max-width:none}
-.big{flex-direction:column;align-items:stretch;text-align:center}.big .btn{text-align:center}
-.c{padding:18px}
-footer .w{flex-direction:column;text-align:center}
-.c:hover{transform:none}
-}
-</style>
-<script>document.documentElement.className="js"</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>MotionLab — Video Editing for Minecraft Servers, Creators &amp; Brands</title>
+<link rel="stylesheet" href="css/styles.css">
+<script>
+(function(){var d=document.documentElement;d.className="";try{var t=localStorage.getItem("ml_theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})();
+</script>
 </head>
 <body>
-<nav><div class="w">
-<a class="logo" href="#"><img src="assets/logo-mark.png" alt="MotionLab logo">MOTIONLAB</a>
-<ul><li><a href="#reviews">Reviews</a></li><li><a href="#packages">Packages</a></li><li><a href="#work">Our Work</a></li><li><a href="#longform">Long-Form</a></li><li><a href="#pricing">Pricing</a></li></ul>
-<a class="btn" href="https://discord.gg/motionlab">Join Discord</a>
-<button class="mb" aria-label="Menu" onclick="document.body.classList.toggle('mo')">☰</button>
-</div></nav>
 
-<header class="hero"><video class="hv" id="hv" src="videos/hero.mp4" poster="videos/hero-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="hs"></div><div class="w">
-<h1>Edits that make your server worth joining.</h1>
-<p>We aim to provide the best marketing solutions out there for your channel or a Minecraft server!</p>
-<p><i>Your vision. Our motion.</i></p>
-<div class="cta"><a class="btn" href="https://discord.gg/motionlab">Order Now</a><a class="btn o" href="#work">See what we make ↓</a></div>
-<div class="stats"><div><b>2–3 Days</b><span>Typical turnaround</span></div><div><b>55+</b><span>Satisfied clients</span></div><div><b>Shorts + Long</b><span>One team, both formats</span></div></div>
-</div></header>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="MotionLab home"><img src="assets/logo-icon.png" alt="" width="34" height="34"><span>Motion<b>Lab</b></span></a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="#work">Work</a><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#store">Store</a><a href="#faq">FAQ</a><a href="#track" id="navTrack">Track order</a>
+  </nav>
+  <button class="iconbtn" id="theme" type="button" aria-label="Switch light/dark theme">
+    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <button class="iconbtn" id="cartBtn" type="button" aria-label="Open cart">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>
+    <span class="count" id="cartCount" data-n="0"></span>
+  </button>
+  <a class="btn sm" href="https://discord.gg/motionlab" target="_blank" rel="noopener">Join Discord</a>
+  <button class="iconbtn burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
 
-<section id="reviews"><div class="w">
-<div class="eye">Reviews</div><h2>What clients say</h2>
-<p class="sum"><b>★★★★★ 4.9</b> · 39 reviews from our Discord</p>
-<div class="g rv" id="rv"></div>
-<button id="more">Show all reviews</button>
-</div></section>
+<main id="top">
 
-<section id="packages"><div class="w">
-<div class="eye">Packages</div><h2>Bundle your shorts, grow your page.</h2>
-<p class="sub">Every package includes full account management alongside your shorts — we help run and grow the page, not just edit the clips.</p>
-<h3 class="t" style="margin-top:0">Growth Packages</h3>
-<div class="g">
-<div class="c hot"><span class="tag">MOST BOOKED</span><h3>Growth — Starter</h3><div class="pr">$30 <small>/ order</small></div><ul><li>5× Tier One Shorts (AI voiceover included)</li><li>Full account management</li><li>1 revision per short</li><li>2–3 day turnaround</li></ul></div>
-<div class="c"><h3>Growth — Enhanced</h3><div class="pr">$40 <small>/ order</small></div><ul><li>5× Tier Two Shorts</li><li>Full account management</li><li>1 revision per short</li><li>2–3 day turnaround</li></ul></div>
-<div class="c"><h3>Growth — Premium</h3><div class="pr">$55 <small>/ order</small></div><ul><li>5× Tier Three Shorts</li><li>Full account management</li><li>1 revision per short</li><li>2–3 day turnaround</li></ul></div>
+<!-- HERO: background video keeps the original path videos/hero.mp4 -->
+<section class="hero" style="padding-bottom:120px">
+  <video id="hv" autoplay muted loop playsinline preload="auto" poster="videos/hero-poster.jpg" aria-hidden="true"><source src="videos/hero.mp4" type="video/mp4"></video>
+  <div class="shade"></div>
+  <div class="wrap inner">
+    <span class="tag">★ 4.9 rated · 55+ happy clients</span>
+    <h1>MOTION<i>LAB</i></h1>
+    <p class="tagline">Edits that make your server worth joining.</p>
+    <p class="sub">Shorts, long-form videos and server trailers for Minecraft server owners, creators and brands. Your vision. Our motion.</p>
+    <div class="actions">
+      <a class="btn" href="#store">Shop packages</a>
+      <a class="btn alt" href="#work">See our work ↓</a>
+    </div>
+    <div class="chips"><span>2–3 day turnaround</span><span>Shorts + long-form</span><span>Pay with PayPal or card</span></div>
+  </div>
+  <div class="film" aria-hidden="true"></div>
+</section>
+
+<!-- TRUSTED BY -->
+<div class="trust" aria-label="Trusted by">
+  <div class="lab"><span class="tag">Trusted by…</span></div>
+  <div class="track" id="logos"></div>
 </div>
-<h3 class="t">Scaling Packages</h3>
-<div class="g">
-<div class="c"><h3>Scaling — Starter</h3><div class="pr">$55 <small>/ order</small></div><ul><li>10× Tier One Shorts (AI voiceover included)</li><li>Full account management</li><li>1 revision per short</li><li>2–3 day turnaround</li></ul></div>
-<div class="c"><h3>Scaling — Enhanced</h3><div class="pr">$70 <small>/ order</small></div><ul><li>10× Tier Two Shorts</li><li>Full account management</li><li>1 revision per short</li><li>2–3 day turnaround</li></ul></div>
-<div class="c"><h3>Scaling — Premium</h3><div class="pr">$100 <small>/ order</small></div><ul><li>10× Tier Three Shorts</li><li>Full account management</li><li>1 revision per short</li><li>2–3 day turnaround</li></ul></div>
+<div class="stats">
+  <div class="wrap">
+    <div class="stat"><b>55+</b><span>Happy clients</span></div>
+    <div class="stat"><b>2–3</b><span>Day turnaround</span></div>
+    <div class="stat"><b>4.9★</b><span>39 reviews</span></div>
+    <div class="stat"><b>$5</b><span>Shorts from</span></div>
+  </div>
 </div>
-</div></section>
 
-<section id="work"><div class="w">
-<div class="eye">Our work</div><h2>A few shorts, straight from the timeline.</h2>
-<p class="sub">Tap any clip to play. More examples for every tier are posted in our Discord.</p>
+<!-- SERVICES -->
+<section id="services">
+  <div class="wrap">
+    <div class="head rv"><span class="tag">Services</span><h2 class="title">What we cut</h2><p class="lead">Everything your channel or Minecraft server needs to get noticed, from scroll-stopping shorts to full-length videos.</p></div>
+    <div class="grid4">
+      <article class="card svc rv"><div class="ic"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><h3>Short-form edits</h3><p>Hooks, captions, sound design and pacing built for TikTok, Shorts and Reels. Three tiers from $5 a video.</p><a href="#store">Browse shorts →</a></article>
+      <article class="card svc rv" style="--d:.08s"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 8h5M2 12h5M2 16h5M17 8h5M17 12h5M17 16h5"/></svg></div><h3>Long-form edits</h3><p>YouTube videos and showcases edited start to finish for retention. Billed by raw footage minute at $0.75.</p><a href="#store">Get long-form →</a></article>
+      <article class="card svc rv" style="--d:.16s"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 8.5l4 2-4 2z"/></svg></div><h3>Server trailers</h3><p>Cinematic 1–5 minute trailers with animations that make players want to join. From $20.</p><a href="#contact" data-plan="Server Trailer">Request a quote →</a></article>
+      <article class="card svc rv" style="--d:.24s"><div class="ic"><svg viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg></div><h3>Account growth</h3><p>Growth and Scaling packs include full account management. We help run and grow your page, not just edit clips.</p><a href="#store">See packages →</a></article>
+    </div>
+  </div>
+</section>
 
-<h3 class="t">Tier 01 — Starter Cut ($5)</h3>
-<p class="soon" style="margin:0 0 4px">AI voiceover included by default. Human voiceover is +$0.60.</p>
-<div class="vs"><div><div class="fr v"><iframe src="https://drive.google.com/file/d/1LnjH84aUoxFJDUVo07ojSQ-2ZqAo4Gta/preview" allow="autoplay" allowfullscreen loading="lazy" title="tier1-op-loot"></iframe></div></div><div><div class="fr v"><iframe src="https://drive.google.com/file/d/1UrTNXEXbl8ZzbHoqB6pQMeb4ASxHHiyO/preview" allow="autoplay" allowfullscreen loading="lazy" title="tier1-bearmc"></iframe></div></div></div>
+<!-- WORK -->
+<section id="work" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head rv"><span class="tag">Our work</span><h2 class="title">Straight from the timeline</h2><p class="lead">Tap any clip to play. More examples for every tier are posted in our Discord.</p>
+      <div class="tabs" role="tablist" style="margin:28px 0 0"><button role="tab" aria-selected="true" data-tab="shorts">Shorts</button><button role="tab" aria-selected="false" data-tab="long">Long-form</button></div>
+    </div>
 
-<h3 class="t">Tier 02 — Enhanced Cut ($7)</h3>
-<div class="vs"><div><div class="fr v"><iframe src="https://drive.google.com/file/d/1nhDBB4TFwt-0KE5qwgpK9Rrs0pDBSc9X/preview" allow="autoplay" allowfullscreen loading="lazy" title="tier2-leafvanilla"></iframe></div></div></div>
+    <div id="tab-shorts" role="tabpanel">
+      <div class="tier rv"><h3>Tier 01 <em>Starter Cut · $5</em></h3><p>AI voiceover included by default. Human voiceover is +$0.60.</p>
+        <div class="vgrid" data-videos="videos/tier1-sample-1.mp4|Tier 1 sample"></div></div>
+      <div class="tier rv"><h3>Tier 02 <em>Enhanced Cut · $7</em></h3><p>Advanced animations and transitions on top of Tier 01.</p>
+        <div class="vgrid" data-videos="videos/tier2-sample-1.mp4|Tier 2 sample 1;videos/tier2-sample-2.mp4|Tier 2 sample 2;videos/tier2-sample-3.mp4|Tier 2 sample 3"></div></div>
+      <div class="tier rv" style="margin-bottom:0"><h3>Tier 03 <em>Premium Cut · $10</em></h3><p>Full cinematic grade and effects. Our highest short-form tier.</p>
+        <div class="vgrid" data-videos="videos/premium-sample-1.mp4|Tier 3 sample 1;videos/premium-sample-2.mp4|Tier 3 sample 2"></div></div>
+    </div>
 
-<h3 class="t">Tier 03 — Premium Cut ($10) · Type 1</h3>
-<div class="vs">
-<div><div class="fr v"><iframe src="https://drive.google.com/file/d/1PGGHCF7WGeD6LTkolJcYVIOE-oS-BLQp/preview" allow="autoplay" allowfullscreen loading="lazy" title="tier3-grapemc-1"></iframe></div></div>
-<div><div class="fr v"><iframe src="https://drive.google.com/file/d/1mjV0ATyKPcaAS9RLHEpIEescY5EsO-Yy/preview" allow="autoplay" allowfullscreen loading="lazy" title="tier3-grapemc-2"></iframe></div></div>
-<div><div class="fr v"><iframe src="https://drive.google.com/file/d/1mUXT2K1HK5oTPohbYgWDLC1zlUlPFcx-/preview" allow="autoplay" allowfullscreen loading="lazy" title="tier3-one-month"></iframe></div></div>
+    <div id="tab-long" role="tabpanel" hidden>
+      <div class="lgrid">
+        <div class="card lcard"><div class="ratio"><iframe src="about:blank" data-src="https://drive.google.com/file/d/1PdFsxKZ2n5I55GTJ-Cwjvv7RRZ0Ixmi6/preview" allow="autoplay" allowfullscreen title="Long-form intro sample 1"></iframe></div><p>Intro sample 1</p></div>
+        <div class="card lcard"><div class="ratio"><iframe src="about:blank" data-src="https://drive.google.com/file/d/1M-QXNtpeH4ivQ4bbtX9WFHolrYhPP4YL/preview" allow="autoplay" allowfullscreen title="Long-form intro sample 2"></iframe></div><p>Intro sample 2</p></div>
+        <div class="card lcard"><div class="ratio"><iframe src="about:blank" data-src="https://drive.google.com/file/d/17w1dpuhOzGHzqrkf5u5_uZEIStw9dV8-/preview" allow="autoplay" allowfullscreen title="Full long-form video"></iframe></div><p>Full video</p></div>
+      </div>
+      <div class="card rate"><div><div class="big">$0.75 <small>/ minute of raw footage</small></div><small>Send your footage, get an exact quote before you commit.</small></div><a class="btn" href="#store" data-filter="long">Order long-form</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews" class="reviews">
+  <div class="wrap">
+    <div class="head rv"><span class="tag">Reviews</span><h2 class="title">What clients say</h2></div>
+    <div class="score rv"><span class="n">4.9</span><span class="stars">★★★★★</span><span>39 reviews from our Discord</span></div>
+    <div class="rgrid" id="rgrid"></div>
+    <button class="btn alt more" id="more" type="button">Show all reviews</button>
+  </div>
+</section>
+
+<!-- STORE -->
+<section id="store">
+  <div class="wrap">
+    <div class="head rv"><span class="tag">Store</span><h2 class="title">Pick it. Pay it. Done.</h2><p class="lead">Add what you need to your cart and check out securely with PayPal or card. Tax is added at checkout. Prices are in USD.</p></div>
+    <div id="notice"></div>
+    <div class="bar rv">
+      <div class="chips2" id="filters">
+        <button class="chip" type="button" aria-pressed="true" data-f="all">All</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="short">Shorts</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="long">Long-form</button>
+        <button class="chip" type="button" aria-pressed="false" data-f="pack">Packages</button>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn alt sm" type="button" id="trackBtn">Track an order</button>
+        <button class="btn sm" type="button" id="openCart">Cart · <span id="cartTotalBtn">$0.00</span></button>
+      </div>
+    </div>
+    <div class="pgrid" id="pgrid"><div class="storemsg card" style="grid-column:1/-1">Loading the store…</div></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head rv"><span class="tag">FAQ</span><h2 class="title">Good to know</h2></div>
+    <div class="faq">
+      <details class="card rv"><summary>How long does an order take?</summary><p>Most orders are delivered in 2–3 days. Large packs and long-form videos can take a little longer; we'll tell you in your order chat.</p></details>
+      <details class="card rv"><summary>How do I pay, and what happens next?</summary><p>Checkout with PayPal or a debit or credit card. Once your payment is confirmed you get an order ID, an invoice, and a chat with your editor where you can send footage links and notes.</p></details>
+      <details class="card rv"><summary>What's the difference between the tiers?</summary><p>Tier 1 is a clean cut with captions and sound design. Tier 2 adds advanced animations and transitions. Tier 3 adds a full cinematic grade and effects. Growth and Scaling packs bundle shorts and include account management.</p></details>
+      <details class="card rv"><summary>Is voiceover included?</summary><p>Tier 1 includes AI voiceover by default. Human voiceover is available as an add-on at checkout on supported items.</p></details>
+      <details class="card rv"><summary>How is long-form priced?</summary><p>$0.75 per minute of raw footage you send. Enter the number of minutes at checkout, or message us for an exact quote first.</p></details>
+      <details class="card rv"><summary>Can I get a custom or bigger project?</summary><p>Yes. Server trailers start at $20 and are quoted by length and animation. Use the contact form or Discord and we'll reply with a quote.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact" style="padding-top:20px">
+  <div class="wrap">
+    <div class="rv">
+      <span class="tag">Contact</span>
+      <h2>Got a project in mind?</h2>
+      <p class="lead">Tell us what you're making, or ask for a quote. We usually reply within a day. The fastest way to reach us is Discord.</p>
+      <a class="btn" href="https://discord.gg/motionlab" target="_blank" rel="noopener">Talk to us on Discord</a>
+    </div>
+    <form class="card rv" id="contactForm" novalidate>
+      <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="80" required></label>
+      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+      <label class="field"><span>Interested in</span><select name="plan" id="plan">
+        <option>Short-form edits</option><option>Long-form edit</option><option>Server Trailer</option><option>Growth / Scaling package</option><option>Something else</option></select></label>
+      <label class="field"><span>Message</span><textarea name="message" maxlength="2000" required placeholder="Tell us about your server or channel and what you need."></textarea></label>
+      <div class="err" id="cErr" role="status"></div>
+      <button class="btn" type="submit" id="cBtn" style="width:100%">Send message</button>
+    </form>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <span class="tag">Get started</span>
+    <h2>Ready to grow?<br>Let's cut your next upload.</h2>
+    <p>Join the Discord, drop your footage and get a free sample edit before you commit.</p>
+    <a class="btn" href="https://discord.gg/motionlab" target="_blank" rel="noopener">Join the Discord →</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" style="margin:0"><img src="assets/logo-icon.png" alt="" width="34" height="34"><span>Motion<b>Lab</b></span></a>
+    <nav aria-label="Footer"><a href="#work">Work</a><a href="#services">Services</a><a href="#store">Store</a><a href="#faq">FAQ</a><a href="#track" id="footTrack">Track order</a><a href="https://discord.gg/motionlab" target="_blank" rel="noopener">Discord</a></nav>
+    <small>© 2026 MOTIONLAB · MOTION-LAB.IN</small>
+  </div>
+</footer>
+
+<!-- CART / CHECKOUT DRAWER -->
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Your cart" aria-hidden="true">
+  <div class="dh"><h3 id="dTitle">Your cart</h3><button class="iconbtn" id="dClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db" id="dBody"></div>
+  <div class="df" id="dFoot"></div>
+</aside>
+
+<!-- ORDER TRACKING -->
+<div class="card dialog" id="trackDlg" role="dialog" aria-modal="true" aria-label="Track your order" aria-hidden="true">
+  <div class="dh"><h3>Track your order</h3><button class="iconbtn" id="tClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dbody" id="tBody"></div>
 </div>
-</div></section>
+<div class="toast" id="toast" role="status"></div>
 
-<section id="longform" class="lf"><div class="w">
-<div class="eye">New · Long-Form Editing</div><h2>Full-length videos, edited start to finish.</h2>
-<p class="sub">YouTube videos, server showcases, and creator content. Hooks, pacing, sound design, and animations, built for retention. Priced simply by the minute of raw footage you send.</p>
-<div class="vs">
-<div><div class="fr"><iframe src="https://drive.google.com/file/d/1PdFsxKZ2n5I55GTJ-Cwjvv7RRZ0Ixmi6/preview" allow="autoplay" allowfullscreen loading="lazy" title="Long-form intro sample 1"></iframe></div><p class="cap">Intro sample 1</p></div>
-<div><div class="fr"><iframe src="https://drive.google.com/file/d/1M-QXNtpeH4ivQ4bbtX9WFHolrYhPP4YL/preview" allow="autoplay" allowfullscreen loading="lazy" title="Long-form intro sample 2"></iframe></div><p class="cap">Intro sample 2</p></div>
-<div><div class="fr"><iframe src="https://drive.google.com/file/d/17w1dpuhOzGHzqrkf5u5_uZEIStw9dV8-/preview" allow="autoplay" allowfullscreen loading="lazy" title="Full long-form video"></iframe></div><p class="cap">Full video</p></div>
-</div>
-<div class="big">
-<div><div class="pr" style="margin:0">$0.75 <small>/ minute of raw footage</small></div><p class="cap">Send your footage, get an exact quote before you commit.</p></div>
-<a class="btn" href="https://discord.gg/motionlab">Get a long-form quote</a>
-</div>
-</div></section>
-
-<section id="pricing"><div class="w">
-<div class="eye">Pricing</div><h2>Pricing that scales with your content.</h2>
-<p class="sub">Starting rates below, in USD. Examples of every short-form tier are posted in our Discord. DM us for an exact quote.</p>
-<h3 class="t" style="margin-top:0">Short-Form — pick your tier</h3>
-<div class="g">
-<div class="c hot"><span class="tag">MOST BOOKED</span><div class="eye">Tier 01</div><h3>Starter Cut</h3><div class="pr">$5 <small>/ video</small></div><ul><li>Clean cut &amp; captions</li><li>AI voiceover included</li><li>Human voiceover +$0.60</li><li>Sound design &amp; pacing</li><li>1 revision</li><li>2–3 day turnaround</li></ul></div>
-<div class="c"><div class="eye">Tier 02</div><h3>Enhanced Cut</h3><div class="pr">$7 <small>/ video</small></div><ul><li>Everything in Tier 01</li><li>Advanced animations &amp; transitions</li><li>1 revision</li><li>2–3 day turnaround</li></ul></div>
-<div class="c"><div class="eye">Tier 03</div><h3>Premium Cut</h3><div class="pr">$10 <small>/ video</small></div><ul><li>Everything in Tier 02</li><li>Full cinematic grade &amp; effects</li><li>1 revision</li><li>2–3 day turnaround</li></ul></div>
-</div>
-<h3 class="t">Bigger formats</h3>
-<div class="g">
-<div class="c"><div class="eye">For server owners</div><h3>Server Trailer</h3><div class="pr">$20+ <small>/ video</small></div><ul><li>1–5 minute trailer</li><li>Animations included</li><li>1 revision</li><li>2–3 day turnaround</li></ul></div>
-<div class="c hot"><span class="tag">NEW RATE</span><div class="eye">For creators &amp; brands</div><h3>Long-Form</h3><div class="pr">$0.75 <small>/ min of raw footage</small></div><ul><li>Full-length edit, any runtime</li><li>Some animations included — more animation, higher quote</li><li>2 revisions</li><li>2–3 day turnaround</li></ul></div>
-</div>
-</div></section>
-
-<section class="cta2"><div class="w" style="text-align:center">
-<h2>Let's cut your next upload.</h2>
-<p class="sub">Join the Discord, drop your footage, and get a free sample edit before you commit to anything.</p>
-<a class="btn" href="https://discord.gg/motionlab">Join the Discord →</a>
-</div></section>
-
-<footer><div class="w"><span>© 2026 MOTIONLAB. ALL RIGHTS RESERVED. MOTIONLAB.IN</span><span><a href="#packages">Packages</a> · <a href="#work">Our Work</a> · <a href="#longform">Long-Form</a> · <a href="https://discord.gg/motionlab">Discord</a></span></div></footer>
-
-<script>
-var R=[
-["speez",5,"High quality and delivered smoothly. Exceeded my Expectations. Will be ordering again!"],
-["TJ",5,"by far the best creator for the price"],
-["Aayush",5,"Took a bit more time, but the results were really good, and the videos were super high quality. Highly recommend!"],
-["Lanel",5,"Great service & on time!"],
-["kayoox",5,"Real good editing team, really good service also really great price and you dont have to wait for long, so impressed with the work and way this whole operation goes. Really glad we bought from them and will in the future for sure."],
-["Fletzr",5,"Second time buying. Great quality, meets all my expectations for a cheap price. 100% recommended!"],
-["clarx",5,"Like, I have no words only 5 bucks and you get this amazing work. Will get more in the future."],
-["clarx",4,"Second time buying seems weird, like the thought just disappeared. 1 was way better than the 2 one."],
-["Vic",5,"Great Videos, Definitely worth the money! The shorts performed really well and brought a huge number of new players to my server. I went from around 3–5 concurrent players to over 25 concurrent players now. Great quality, great results, and I'll definitely be ordering more and recommending them to other server owners!"],
-["tom",5,"Great quality, Insane Videos, Fast delivery. Will order more!!!"],
-["Adventurine",5,"Fast response, videos are always on time, and super high quality. Highly recommend!"],
-["Vexor",5,"Honestly amazing work.. I have nothing else to say. Work was completed fast, and I love it."],
-["elias",5,"Honestly amazing support and work. High quality videos. Definitely recommended"],
-["ActualBuca",5,"Great Service, Received a high quality Server Icon for cheap. Heavily recommended!!"],
-["Shepard_",5,"Great videos always high quality and it's faster than other media agencies. I'd heavily recommend it"],
-["u2gd",5,"Did not meet the deadline but not their fault, powerline failed, so doesn't matter. Great quality and fast work."],
-["DevFFnightmare",5,"Great quality, Really chill guy, fast delivery and more!"],
-["Fletzr",5,"Great quality, meets all my expectations. 100% recommended!"],
-["JustHBM",5,"Great quality videos for very cheap prices"],
-["Seth",5,"Great videos for the price, and currently one of the cheapest!"],
-["Obey",5,"Deadline met, great quality, great price!"],
-["4m7n",5,"Great video, it's really good for the price and one of the cheapest if not the cheapest video."],
-["sk",5,"Chill dude and amazing person and fire editing skills, would buy again!"],
-["SirV8",5,"Purchased some shorts from @cHaZe. Great videos! Super fast turn around. Will buy again."],
-["bgmashina",5,"Bought 2 shorts from @cHaZe. He's good"],
-["SigmaB9",5,"Bought 5 from @cHaZe. w support"],
-["Seawag",5,"Super nice person, Really good videos"],
-["Sensitive",5,"Quick solid work!"],
-["معن",5,"Amazing good quality videos!"],
-["Edited",4,"Good shorts for $4 👍"],
-["TJ",4,"Took 4 days but good videos 👍"],
-["Revyro",5,"Good short for $4, it was quick and perfect for what I asked for, would highly recommend using these guys — they are good."],
-["Cosmo",5,"Great, well done, high quality shorts. Done in a good timely manner, which I really appreciate. I would recommend MotionLab to anyone!"],
-["Maik",4,"Got a nice short, probably going to buy a lot more in the future. Only the wait was a little long."],
-["itzDipsaN",5,"Quick and high quality shorts, didn't complain. Did everything we asked them to do."],
-["goldsonic100",5,"Peak short, delivered in a day."],
-["ssensitive.",5,"Short was delivered at excellent timing! Easy to work with! Amazing shorts!"],
-["jackpot104147",5,"This was great. They helped me get in touch with exactly the person I needed and get some high-quality shorts."],
-["nettycrasher",5,"Good short for $4 and very cheap, and a nice guy too."]
-];
-var box=document.getElementById('rv'),LIM=9;
-R.forEach(function(r,i){
-var d=document.createElement('div');d.className='c'+(i>=LIM?' hid':'');
-var s=document.createElement('div');s.className='st';s.textContent='★★★★★'.slice(0,r[1])+'☆☆☆☆☆'.slice(0,5-r[1]);
-var p=document.createElement('p');p.textContent=r[2];
-var n=document.createElement('small');n.textContent=r[0]+' · Discord';
-d.appendChild(s);d.appendChild(p);d.appendChild(n);box.appendChild(d);
-});
-document.getElementById('more').onclick=function(){
-var h=box.querySelectorAll('.hid');
-if(h.length){h.forEach(function(e){e.classList.remove('hid');e.dataset.x=1});this.textContent='Show fewer reviews'}
-else{box.querySelectorAll('[data-x]').forEach(function(e){e.classList.add('hid')});this.textContent='Show all reviews'}
-};
-
-if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.getElementById('hv').pause()}
-document.querySelectorAll('nav ul a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('mo')})});
-var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});
-document.querySelectorAll('section .eye,section h2,section .sub,section h3.t,.c,.vs>div,.big,.trust .w').forEach(function(el,i){el.classList.add('rev');el.style.setProperty('--d',(i%4)*0.08+'s');io.observe(el)});
-</script>
+<script src="js/reviews.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
