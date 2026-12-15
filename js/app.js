@@ -86,7 +86,7 @@
     var names = [["castaway", "Castaway"], ["candysmp", "Candy SMP"], ["crown", "Crown"], ["monkeyvanilla", "Monkey Vanilla"], ["redl", "RedL"], ["smpfinder", "SMP Finder"]];
     var track = $("#logos");
     for (var s = 0; s < 4; s++) names.forEach(function (n) {
-      track.appendChild(h("div", { class: "logo-tile", "aria-hidden": s ? "true" : null }, h("img", { src: "logos/" + n[0] + ".png", alt: s ? "" : n[1], loading: "lazy" })));
+      track.appendChild(h("div", { class: "logo-tile", "aria-hidden": s ? "true" : null }, h("img", { src: "logos/" + n[0] + ".png", alt: s ? "" : n[1], onerror: function () { this.parentNode.style.display = "none"; } })));
     });
   })();
 
@@ -98,23 +98,42 @@
       if (b.dataset.tab === "long") $$("#tab-long iframe").forEach(function (f) { if (f.dataset.src && f.src.indexOf("about:blank") === 0) f.src = f.dataset.src; });
     });
   });
-  var allVideos = [];
-  $$(".vgrid[data-videos]").forEach(function (g) {
-    g.dataset.videos.split(";").forEach(function (item) {
-      var p = item.split("|"), src = p[0], label = p[1] || "Sample", base = src.split("/").pop().replace(/\.mp4$/, "");
-      var v = h("video", { preload: "none", playsinline: "", poster: "videos/posters/" + base + ".jpg", "aria-label": label });
-      v.appendChild(h("source", { src: src, type: "video/mp4" }));
-      var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
-      play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
-      var card = h("div", { class: "card vcard" }, v, play);
-      play.addEventListener("click", function () {
-        allVideos.forEach(function (o) { if (o !== v) o.pause(); });
-        v.controls = true; v.play().catch(function () {});
-      });
-      v.addEventListener("play", function () { card.classList.add("playing"); });
-      v.addEventListener("pause", function () { card.classList.remove("playing"); });
-      allVideos.push(v); g.appendChild(card);
+  // Example videos are found by file name in /videos: exampletierone1.mp4, exampletierone2.mp4 ... (also exampletiertwo*, exampletierthree*, examplelongform*).
+  // Upload the files, and they show up. Numbering can skip; up to 12 per group.
+  var allVideos = [], MAXV = 12;
+  function exists(url) {
+    return fetch(url, { method: "HEAD" }).then(function (r) { return r.ok && /video|octet-stream/i.test(r.headers.get("content-type") || ""); }).catch(function () { return false; });
+  }
+  function addVideo(g, src, label, wide) {
+    var v = h("video", { preload: "metadata", playsinline: "", "aria-label": label });
+    v.setAttribute("src", src + "#t=0.1");
+    var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
+    play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
+    var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, v, play);
+    play.addEventListener("click", function () {
+      allVideos.forEach(function (o) { if (o !== v) o.pause(); });
+      v.controls = true; v.play().catch(function () {});
     });
+    v.addEventListener("play", function () { card.classList.add("playing"); });
+    v.addEventListener("pause", function () { card.classList.remove("playing"); });
+    v.addEventListener("error", function () { card.remove(); });
+    allVideos.push(v); g.appendChild(card);
+  }
+  function loadGroup(g, wide) {
+    var prefix = g.dataset.prefix, label = g.dataset.label || "Example", urls = [];
+    for (var i = 1; i <= MAXV; i++) urls.push("videos/" + prefix + i + ".mp4");
+    return Promise.all(urls.map(exists)).then(function (ok) {
+      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; addVideo(g, u, label + " " + (i + 1), wide); } });
+      return n;
+    });
+  }
+  var groups = $$(".vgrid[data-prefix]");
+  Promise.all(groups.map(function (g) { return loadGroup(g, false); }).concat([loadGroup($("#lglocal"), true)])).then(function (counts) {
+    var shorts = 0;
+    groups.forEach(function (g, i) { shorts += counts[i]; if (!counts[i]) g.closest(".tier").hidden = true; });
+    var longLocal = counts[counts.length - 1];
+    if (longLocal) $("#lgdrive").hidden = true; else $("#lglocal").hidden = true;
+    if (!shorts) $("#noex").hidden = false;
   });
 
   /* ---------- reviews ---------- */
