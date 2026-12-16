@@ -238,6 +238,17 @@
     inp.addEventListener("change", function () { set(inp.value); });
     return { el: h("div", { class: "qty" }, minus, inp, plus), get: function () { return Math.max(1, Math.min(max, Math.floor(Number(inp.value)) || 1)); } };
   }
+  function rangeCtl(val, min, max, onInput, onCommit) {
+    var out = h("output", { text: val + " min" });
+    var inp = h("input", { type: "range", min: min, max: max, step: 1, value: val, "aria-label": "Minutes of raw footage" });
+    function get() { return Math.max(min, Math.min(max, Math.floor(Number(inp.value)) || min)); }
+    function fill() { inp.style.setProperty("--p", (((get() - min) / (max - min)) * 100).toFixed(1) + "%"); }
+    inp.addEventListener("input", function () { var v = get(); out.textContent = v + " min"; fill(); if (onInput) onInput(v); });
+    inp.addEventListener("change", function () { if (onCommit) onCommit(get()); });
+    fill();
+    return { el: h("div", { class: "range" }, h("div", { class: "rangehead" }, h("span", { text: "Drag to pick minutes" }), out), inp), get: get };
+  }
+  function maxMinutes(p) { return Math.max(1, Math.min(600, p.max || 600)); }
   function renderStore() {
     var g = $("#pgrid"); g.textContent = "";
     var open = config.storeOpen;
@@ -247,7 +258,7 @@
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
       var isLong = p.cat === "long";
-      var q = qtyCtl(isLong ? 10 : 1, p.max || 100);
+      var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
@@ -258,8 +269,8 @@
         h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" })),
         pts,
         vo ? h("label", { class: "vo" }, vo, h("span", { text: "Human voiceover +" + usd(p.vo) + (isLong ? " per min" : " each") })) : null,
-        isLong ? h("div", { class: "qlab", text: "Minutes of raw footage" }) : null,
-        h("div", { class: "buy" }, q.el, add));
+        isLong ? h("div", { class: "qlab", text: "Minutes of raw footage (max 600)" }) : null,
+        h("div", { class: "buy" + (isLong ? " long" : "") }, q.el, add));
       g.appendChild(card); enhance(card);
     });
     if (filter === "all" || filter === "short") {
@@ -326,15 +337,23 @@
         body.appendChild(h("div", { class: "empty" }, h("b", { text: "Your cart is empty" }), h("p", { text: "Pick a short, a package or long-form to get started." }), h("a", { class: "btn", href: "#store", text: "Browse the store", onclick: closeDrawer })));
         foot.hidden = true; return;
       }
+      var sumsWrap = h("div");
       L.rows.forEach(function (r) {
         var isLong = r.p.cat === "long";
-        var q = qtyCtl(r.qty, r.p.max || 100, function (v) { r.c.qty = v; saveCart(); renderDrawer(); });
+        var small = h("small", { text: (isLong ? r.qty + " min × " : usd(r.unit) + " × ") + (isLong ? usd(r.unit) : r.qty) });
+        var tot = h("div", { class: "tot", text: usd(r.line) });
+        var q = isLong ? rangeCtl(r.qty, 1, maxMinutes(r.p), function (v) {
+          r.qty = v; r.c.qty = v; r.line = r2(r.unit * v); saveCart();
+          small.textContent = v + " min × " + usd(r.unit); tot.textContent = usd(r.line);
+          var NL = syncCart(); sumsWrap.textContent = ""; sumsWrap.appendChild(totalsBlock(NL));
+        }, function () { renderDrawer(); }) : qtyCtl(r.qty, r.p.max || 100, function (v) { r.c.qty = v; saveCart(); renderDrawer(); });
         body.appendChild(h("div", { class: "line" },
-          h("div", {}, h("b", { text: r.p.name + (r.vo ? " (human voiceover)" : "") }), h("br"), h("small", { text: (isLong ? r.qty + " min × " : usd(r.unit) + " × ") + (isLong ? usd(r.unit) : r.qty) })),
-          h("div", { class: "tot", text: usd(r.line) }),
+          h("div", {}, h("b", { text: r.p.name + (r.vo ? " (human voiceover)" : "") }), h("br"), small),
+          tot,
           h("div", { class: "ctl" }, q.el, h("button", { class: "rm", type: "button", text: "Remove", onclick: function () { cart = cart.filter(function (x) { return x !== r.c; }); saveCart(); renderDrawer(); } }))));
       });
-      foot.appendChild(totalsBlock(L));
+      sumsWrap.appendChild(totalsBlock(L));
+      foot.appendChild(sumsWrap);
       foot.appendChild(h("button", { class: "btn", type: "button", style: "width:100%;margin-top:16px", text: config.storeOpen ? "Checkout" : "Store closed", disabled: !config.storeOpen || !config.paypal, onclick: function () { view = "checkout"; renderDrawer(); } }));
       if (!config.paypal) foot.appendChild(h("p", { class: "fine", text: "Online checkout isn't available right now. Message us on Discord to order." }));
       else foot.appendChild(h("p", { class: "fine", text: "Secure checkout with PayPal or debit/credit card." }));
