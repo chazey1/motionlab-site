@@ -242,7 +242,10 @@ section{padding:clamp(64px,8vw,96px) 0;position:relative;overflow-x:clip}
 .contact h2{font-size:clamp(30px,5vw,56px);font-weight:800;margin:18px 0 14px}
 .contact .lead{margin:0 0 24px}
 .contact form{padding:28px}
-.cta{background:var(--red) repeating-linear-gradient(135deg,transparent 0 22px,rgba(0,0,0,.09) 22px 44px);border-block:3px solid var(--btn-bd);text-align:center;color:#fff;padding:100px 0}
+.cta{position:relative;overflow:hidden;background:#d81f27;border-block:3px solid var(--btn-bd);text-align:center;color:#fff;padding:100px 0}
+.cta::before{content:"";position:absolute;inset:0;background:url(../assets/cta-waves.svg) repeat-x 0 0/1200px 100%;animation:ctaWave 26s linear infinite;pointer-events:none}
+.cta>.wrap{position:relative;z-index:1}
+@keyframes ctaWave{to{background-position-x:1200px}}
 .cta h2{font-size:clamp(38px,7vw,88px);font-weight:800;line-height:.95;text-shadow:4px 4px 0 var(--btn-bd);margin:20px 0}
 .cta p{font-size:clamp(16px,2vw,20px);margin:0 0 30px;color:#ffe3de}
 .cta .btn{background:#fff8f5;color:#1d080b;border-color:var(--btn-bd);box-shadow:0 5px 0 var(--btn-bd)}
@@ -403,9 +406,8 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 @keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
 .count{animation:none}.count.bump{animation:bump .4s cubic-bezier(.3,1.8,.4,1)}
 @keyframes bump{50%{transform:scale(1.7)}}
-.cta{background-size:auto,auto;animation:stripes 18s linear infinite}
-@keyframes stripes{to{background-position:88px 0}}
 .cta h2{animation:none}
+@media(prefers-reduced-motion:reduce){.cta::before{animation:none}}
 
 /* ---------- responsive refinements ---------- */
 @media(min-width:1700px){:root{--w:1280px}.wrap{width:min(var(--w),100% - 64px)}.nav{width:min(1240px,100% - 24px)}section{padding:112px 0}}
