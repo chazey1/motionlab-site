@@ -78,13 +78,21 @@
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) f.remove();
   })();
 
-  /* ---------- client logo marquee ---------- */
+  /* ---------- client logo marquee ----------
+     Logos are read from /logos by name: clientlogo1 ... clientlogo16 (.png, .webp, .jpg, .jpeg or .svg, lowercase).
+     Change LOGO_COUNT below if you add more. A missing logo is skipped automatically. */
   (function () {
-    var names = [["castaway", "Castaway"], ["candysmp", "Candy SMP"], ["crown", "Crown"], ["monkeyvanilla", "Monkey Vanilla"], ["redl", "RedL"], ["smpfinder", "SMP Finder"]];
+    var LOGO_COUNT = 16, EXT = ["png", "webp", "jpg", "jpeg", "svg"];
     var track = $("#logos");
-    for (var s = 0; s < 4; s++) names.forEach(function (n) {
-      track.appendChild(h("div", { class: "logo-tile", "aria-hidden": s ? "true" : null }, h("img", { src: "logos/" + n[0] + ".png", alt: s ? "" : n[1], onerror: function () { this.parentNode.style.display = "none"; } })));
-    });
+    function tile(n, dup) {
+      var i = 0, img = h("img", { alt: dup ? "" : "Client " + n, decoding: "async" });
+      var t = h("div", { class: "logo-tile", "aria-hidden": dup ? "true" : null }, img);
+      img.addEventListener("error", function () { i++; if (i < EXT.length) img.src = "logos/clientlogo" + n + "." + EXT[i]; else t.style.display = "none"; });
+      img.src = "logos/clientlogo" + n + "." + EXT[0];
+      return t;
+    }
+    for (var set = 0; set < 2; set++) for (var n = 1; n <= LOGO_COUNT; n++) track.appendChild(tile(n, set > 0));
+    track.style.animationDuration = Math.max(30, LOGO_COUNT * 3) + "s";
   })();
 
   /* ---------- work: tabs + click-to-play videos ---------- */
