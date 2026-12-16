@@ -258,6 +258,7 @@ footer small{color:var(--mute);font:700 11px var(--mono);letter-spacing:.06em}
 .chat{display:flex;flex-direction:column;gap:9px;max-height:260px;overflow-y:auto;margin:12px 0;padding:4px}
 .msg{max-width:86%;padding:10px 14px;border-radius:14px;border:2px solid var(--bd);background:var(--bg);font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg small{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+.msg a{color:var(--red-hi);text-decoration:underline;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:rgba(225,29,46,.18);border-color:var(--red)}
 .msg.system{align-self:center;max-width:95%;border-style:dashed;color:var(--mute)}
 .sendrow{display:flex;gap:10px}

@@ -28,6 +28,16 @@
     }
     return e;
   }
+  function linkText(s) {
+    var out = [], re = /https?:\/\/[^\s<>"]+/g, m, last = 0;
+    while ((m = re.exec(s))) {
+      if (m.index > last) out.push(document.createTextNode(s.slice(last, m.index)));
+      out.push(h("a", { href: m[0], target: "_blank", rel: "noopener", text: m[0] }));
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out.push(document.createTextNode(s.slice(last)));
+    return out;
+  }
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -404,7 +414,7 @@
   }
 
   /* ---------- order tracking + chat ---------- */
-  var STEPS = { awaiting_payment: 0, queued: 1, in_progress: 2, in_review: 3, delivered: 4, cancelled: 0 };
+  var STEPS = { awaiting_payment: 0, order_confirmed: 1, queued: 1, in_progress: 2, in_review: 3, delivered: 4, cancelled: 0 };
   var creds = null;
   function closeTrack(keepVeil) {
     dlg.classList.remove("on"); dlg.setAttribute("aria-hidden", "true"); clearInterval(pollT); creds = null;
@@ -479,7 +489,9 @@
     var box = h("div", { class: "chat", id: "chatBox" });
     (o.messages || []).forEach(function (m) {
       var who = m.sender === "customer" ? "You" : m.sender === "system" ? "MotionLab" : m.sender === "admin" ? "MotionLab team" : "Editor";
-      box.appendChild(h("div", { class: "msg " + (m.sender === "customer" ? "me" : m.sender === "system" ? "system" : "") }, h("small", { text: who + " · " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }), document.createTextNode(m.body)));
+      var el = h("div", { class: "msg " + (m.sender === "customer" ? "me" : m.sender === "system" ? "system" : "") }, h("small", { text: who + " · " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+      linkText(m.body).forEach(function (n) { el.appendChild(n); });
+      box.appendChild(el);
     });
     if (!(o.messages || []).length) box.appendChild(h("div", { class: "msg system", text: "No messages yet." }));
     chat.appendChild(box);
