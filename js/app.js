@@ -532,20 +532,8 @@
   });
 
   /* ---------- motion: stagger, count-up, tilt, parallax, progress ---------- */
-  function enhance(el) {
-    if (reduce || !window.matchMedia("(hover:hover)").matches) return;
-    setTimeout(function () { attach(el); }, 1400); // after the reveal animation has finished
-  }
-  function attach(el) {
-    el.classList.add("tilt");
-    el.addEventListener("pointermove", function (e) {
-      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      el.style.setProperty("--mx", x * 100 + "%"); el.style.setProperty("--my", y * 100 + "%");
-      el.style.transform = "perspective(800px) rotateX(" + ((.5 - y) * 6).toFixed(2) + "deg) rotateY(" + ((x - .5) * 7).toFixed(2) + "deg) translateY(-3px)";
-    });
-    el.addEventListener("pointerleave", function () { el.style.transform = ""; });
-  }
-  $$(".svc,.rev,.lcard").forEach(function (el) { el.classList.add("glow"); enhance(el); });
+  function enhance(el) { /* no hover tilt on purpose */ }
+  
   // staggered reveals + direction variants
   $$(".grid4,.faq,.rgrid").forEach(function (g) { Array.prototype.forEach.call(g.children, function (c, i) { c.style.setProperty("--d", (i % 6) * 0.08 + "s"); }); });
   $$(".svc").forEach(function (c, i) { c.dataset.rv = "zoom"; });
