@@ -56,8 +56,7 @@ section{padding:clamp(64px,8vw,96px) 0;position:relative;overflow-x:clip}
 /* ---------- nav ---------- */
 .nav{position:fixed;z-index:50;top:14px;left:50%;transform:translateX(-50%);width:min(1120px,100% - 24px);display:flex;align-items:center;gap:6px;padding:8px 10px 8px 14px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:2.5px solid var(--bd);border-radius:20px;box-shadow:0 5px 0 var(--sh)}
 .brand{display:flex;align-items:center;gap:9px;margin-right:auto;flex:none}
-.brand-mark{display:block;flex:none;width:31px;height:28px;background:#fff;filter:drop-shadow(1px 0 0 rgba(29,8,11,.55)) drop-shadow(-1px 0 0 rgba(29,8,11,.55)) drop-shadow(0 1px 0 rgba(29,8,11,.55)) drop-shadow(0 -1px 0 rgba(29,8,11,.4));-webkit-mask:url(../assets/logo-nav-mark.png) center/contain no-repeat;mask:url(../assets/logo-nav-mark.png) center/contain no-repeat}
-:root[data-theme="dark"] .brand-mark{filter:none}
+.brand-mark{display:block;flex:none;width:33px;height:30px;background:url(../assets/logo-nav-mark-outlined.png) center/contain no-repeat}
 .brand-word{--h:16px;display:flex;align-items:center;gap:2px;height:var(--h)}
 .brand-word i{display:block;height:100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
 .bw-m{width:calc(var(--h) * 6.425);background:var(--ink);-webkit-mask-image:url(../assets/logo-nav-motion.png);mask-image:url(../assets/logo-nav-motion.png)}
@@ -446,7 +445,7 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
   .nav{top:8px;width:calc(100% - 16px);padding:6px 8px 6px 10px;border-radius:16px}
   .nav.stuck{top:6px}
   .brand{gap:7px}
-  .brand-mark{width:27px;height:24px}
+  .brand-mark{width:29px;height:26px}
   .brand-word{--h:14px}
   .iconbtn{width:40px;height:40px}
   .scrollcue{display:none}
@@ -483,6 +482,21 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 .qty button{transition:background .18s,color .18s,transform .12s}
 .qty button:hover{background:var(--red);color:#fff;transform:scale(1.18)}
 .qty button:active{transform:scale(.88)}
+
+/* work section: card animation each time a tab opens */
+#tab-shorts:not([hidden]) .vgrid .vcard{animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards}
+#tab-shorts:not([hidden]) .vgrid .vcard:nth-child(2){animation-delay:.07s}
+#tab-shorts:not([hidden]) .vgrid .vcard:nth-child(3){animation-delay:.14s}
+#tab-shorts:not([hidden]) .vgrid .vcard:nth-child(4){animation-delay:.21s}
+#tab-shorts:not([hidden]) .vgrid .vcard:nth-child(5){animation-delay:.28s}
+#tab-long:not([hidden]) .lgrid > *,#tab-long:not([hidden]) .rate{animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15) backwards}
+#tab-long:not([hidden]) .lgrid > *:nth-child(2){animation-delay:.07s}
+#tab-long:not([hidden]) .lgrid > *:nth-child(3){animation-delay:.14s}
+#tab-long:not([hidden]) .rate{animation-delay:.2s}
+#tab-shorts:not([hidden]) .tier{animation:rise .45s ease backwards}
+#tab-shorts:not([hidden]) .tier:nth-of-type(2){animation-delay:.05s}
+#tab-shorts:not([hidden]) .tier:nth-of-type(3){animation-delay:.1s}
+@media(prefers-reduced-motion:reduce){#tab-shorts .vcard,#tab-long .lgrid > *{animation:none!important}}
 
 /* hero logo (replaces the big MOTIONLAB text) */
 .hero h1.herologo{margin:26px 0 18px;line-height:0;text-shadow:none;animation:none}
