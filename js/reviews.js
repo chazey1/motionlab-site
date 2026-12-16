@@ -1,4 +1,10 @@
 window.ML_REVIEWS=[
+["Tyler",5,"Incredibly fast and great quality, for such low price, will 100% be buying from him again in the future, great service.","assets/avatars/tyler.png","Discord"],
+["_cfb",5,"High quality ads even tho it was only T1, very fast delivery, and ofc cheap, nowadays those 3 never mix but they made it happen, i will 100% be getting more for all my projects","assets/avatars/cfb.png","Discord"],
+["clarx",5,"Amazing, fast, and nice. Chase is my go to. If there were a loyal customer discount, I would be first in line. Great work from an amazing man and his team.","assets/avatars/clarx.png","Discord"],
+["Hawkey",5,"Fast delivery, quality content. 5/5","assets/avatars/hawkey.png","Discord"],
+["! Plutho (formally stars)",5,"Did really good quality shorts! This is my GO TO editing service.","assets/avatars/plutho.png","Discord"],
+["sgannora",5,"Very happy & fast delivery! Will 100% return for more","assets/avatars/sgannora.png","Discord"],
 ["speez",5,"High quality and delivered smoothly. Exceeded my Expectations. Will be ordering again!"],
 ["TJ",5,"by far the best creator for the price"],
 ["Aayush",5,"Took a bit more time, but the results were really good, and the videos were super high quality. Highly recommend!"],

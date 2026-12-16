@@ -123,7 +123,7 @@
       for (var set = 0; set < 2; set++) for (var k = 1; k <= LOGO_COUNT; k++) track.appendChild(tile(reverse ? LOGO_COUNT + 1 - k : k, dupAll || set > 0));
       track.style.animationDuration = Math.max(40, LOGO_COUNT * 4) + "s";
     }
-    fill($("#logos"), false, false); fill($("#logos2"), true, true);
+    fill($("#logos"), false, false);
   })();
 
   /* ---------- work: tabs + click-to-play videos ---------- */
@@ -145,7 +145,8 @@
     v.setAttribute("src", src + "#t=0.1");
     var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
     play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
-    var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, v, play);
+    var frame = h("div", { class: "vframe" }, v, play);
+    var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, wide ? null : h("div", { class: "vtag", text: label }), frame);
     play.addEventListener("click", function () {
       allVideos.forEach(function (o) { if (o !== v) o.pause(); });
       v.controls = true; v.play().catch(function () {});
@@ -174,18 +175,33 @@
 
   /* ---------- reviews ---------- */
   (function () {
-    var box = $("#rgrid"), LIM = 9, data = window.ML_REVIEWS || [];
-    data.forEach(function (r, i) {
+    var box = $("#rgrid"), data = window.ML_REVIEWS || [];
+    data.forEach(function (r) {
       var stars = "★★★★★".slice(0, r[1]) + "☆☆☆☆☆".slice(0, 5 - r[1]);
-      box.appendChild(h("article", { class: "card rev" + (i >= LIM ? " hid" : "") }, h("div", { class: "stars", text: stars }), h("p", { text: r[2] }), h("small", { text: r[0] + " · Discord" })));
+      var name = r[0] || "Client";
+      var av = r[3] ? h("img", { class: "rav", src: r[3], alt: "", width: 46, height: 46 }) : h("span", { class: "rav", text: String(name).trim().charAt(0).toUpperCase() || "M" });
+      box.appendChild(h("article", { class: "card rev" },
+        h("div", { class: "revbar" }, h("i"), h("i"), h("i")),
+        h("div", { class: "revin" },
+          h("div", { class: "revtop" }, av, h("div", {}, h("b", { text: name }), h("small", { text: r[4] || "Discord" }))),
+          h("div", { class: "revstars" }, h("span", { class: "stars", text: stars }), h("span", { class: "revscore", text: r[1] + "/5" })),
+          h("p", { text: r[2] }))));
     });
-    var btn = $("#more"), open = false;
-    if (data.length <= LIM) btn.hidden = true;
-    btn.addEventListener("click", function () {
-      open = !open;
-      $$(".rev", box).forEach(function (el, i) { if (i >= LIM) el.classList.toggle("hid", !open); });
-      btn.textContent = open ? "Show fewer reviews" : "Show all reviews";
-    });
+    var prev = $("#rPrev"), next = $("#rNext"), fill = $("#rbarFill");
+    function step() { var c = box.querySelector(".rev"); return c ? c.getBoundingClientRect().width + 20 : 320; }
+    function sync() {
+      var max = box.scrollWidth - box.clientWidth;
+      var w = max > 0 ? Math.max(12, (box.clientWidth / box.scrollWidth) * 100) : 100;
+      var pos = max > 0 ? Math.max(0, Math.min(1, box.scrollLeft / max)) : 0;
+      if (fill) { fill.style.width = w + "%"; fill.style.marginLeft = (pos * (100 - w)) + "%"; }
+      if (prev) prev.disabled = box.scrollLeft <= 2;
+      if (next) next.disabled = max <= 0 || box.scrollLeft >= max - 2;
+    }
+    if (prev) prev.addEventListener("click", function () { box.scrollBy({ left: -step(), behavior: "smooth" }); });
+    if (next) next.addEventListener("click", function () { box.scrollBy({ left: step(), behavior: "smooth" }); });
+    box.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync(); setTimeout(sync, 400);
   })();
 
   /* ---------- store state ---------- */
