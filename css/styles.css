@@ -431,3 +431,4 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 /* card hover lift (store items, reviews, services): plain lift, no tilt */
 .svc.in,.prod.in,.rev.in{transition:opacity .6s ease var(--d,0s),transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
 .rev:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--sh)}
+.rv.in[data-rv].svc:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--sh)}
