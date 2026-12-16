@@ -59,9 +59,9 @@ section{padding:clamp(64px,8vw,96px) 0;position:relative;overflow-x:clip}
 .brand img{width:34px;height:34px;border-radius:9px;border:2px solid var(--btn-bd)}
 .brand b{color:var(--red-hi)}
 .links{display:flex;gap:2px}
-.links a{font:700 13px var(--display);padding:8px 13px;border-radius:11px;color:var(--mute);border:2.5px solid transparent;transition:transform .2s cubic-bezier(.2,.9,.3,1.3),background .18s,color .18s,box-shadow .18s,border-color .18s}
-.links a:hover{background:var(--red);color:#fff;border-color:var(--btn-bd);box-shadow:0 4px 0 var(--btn-bd);transform:translateY(-3px) rotate(-1.5deg)}
-.links a:active{transform:translateY(1px);box-shadow:0 1px 0 var(--btn-bd)}
+.links a{font:700 13px var(--display);padding:8px 13px;border-radius:11px;color:var(--mute);border:2.5px solid transparent;transition:transform .24s cubic-bezier(.2,.9,.3,1.45),background .18s,color .18s,box-shadow .18s,border-color .18s}
+.links a:hover{background:var(--red);color:#fff;border-color:var(--btn-bd);box-shadow:0 5px 0 var(--btn-bd);transform:translateY(-4px) scale(1.07)}
+.links a:active{transform:translateY(1px) scale(.97);box-shadow:0 1px 0 var(--btn-bd)}
 .links a.on{background:var(--red);color:#fff;border-color:var(--btn-bd);box-shadow:0 3px 0 var(--btn-sh)}
 .links a.on:hover{box-shadow:0 4px 0 var(--btn-sh)}
 .iconbtn{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:2.5px solid var(--bd);background:var(--surface);transition:background .15s,transform .12s}
@@ -157,7 +157,8 @@ section{padding:clamp(64px,8vw,96px) 0;position:relative;overflow-x:clip}
 .score .n{font:800 clamp(42px,7vw,52px)/1 var(--display)}
 .stars{color:var(--red-hi);letter-spacing:3px;font-size:18px}
 .rgrid{columns:3 280px;column-gap:22px}
-.rev{break-inside:avoid;margin-bottom:22px;padding:22px}
+.rev{break-inside:avoid;margin-bottom:22px;padding:22px;transition:transform .22s cubic-bezier(.2,.9,.3,1.2),box-shadow .22s;transform-origin:center}
+.rev:hover{transform:translateY(-5px) scale(1.025);box-shadow:10px 12px 0 var(--sh);position:relative;z-index:2}
 .rev p{margin:10px 0 14px}
 .rev small{font:700 12px var(--mono);color:var(--mute);letter-spacing:.06em}
 .rev.hid{display:none}
