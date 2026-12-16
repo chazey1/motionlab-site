@@ -195,7 +195,7 @@
   }
   function syncCart() {
     var L = lines(); // drop items that no longer exist, clamp quantities
-    if (loaded) { cart = L.rows.map(function (r) { return { sku: r.p.sku, qty: r.qty, vo: r.vo }; }); saveCart(); }
+    if (loaded) { cart = L.rows.map(function (r) { r.c.qty = r.qty; r.c.vo = r.vo; return r.c; }); saveCart(); /* same objects, so drawer buttons keep pointing at the live cart */ }
     var n = cart.reduce(function (s, c) { return s + (Number(c.qty) || 0); }, 0);
     var cc = $("#cartCount"); cc.textContent = n ? (n > 99 ? "99+" : n) : ""; cc.dataset.n = n;
     $("#cartTotalBtn").textContent = usd(L.subtotal);
