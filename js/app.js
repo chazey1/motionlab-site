@@ -80,15 +80,6 @@
     var on = function () { f.classList.add("live"); };
     f.addEventListener("load", function () { setTimeout(on, 600); }); setTimeout(on, 5000);
   })();
-  // title: letters pop in one by one
-  (function () {
-    var t = $(".hero h1"); if (!t || reduce) return;
-    var label = t.textContent; t.setAttribute("aria-label", label);
-    var i = 0;
-    function split(node) { var txt = node.textContent; node.textContent = ""; txt.split("").forEach(function (c) { node.appendChild(h("span", { class: "ch", "aria-hidden": "true", style: "--i:" + (i++) , text: c })); }); }
-    Array.prototype.slice.call(t.childNodes).forEach(function (n) { if (n.nodeType === 3) { var sp = h("span"); sp.textContent = n.textContent; t.replaceChild(sp, n); split(sp); } else split(n); });
-  })();
-
   /* ---------- client logo marquee ----------
      Logos are read from /logos by name: clientlogo1 ... clientlogo16 (.png, .webp, .jpg, .jpeg or .svg, lowercase).
      Change LOGO_COUNT below if you add more. A missing logo is skipped automatically. */
@@ -550,13 +541,11 @@
     var co = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { runCount(x.target); co.unobserve(x.target); } }); }, { threshold: .6 });
     stats.forEach(function (b) { co.observe(b); });
   }
-  // scroll progress bar, sticky nav state, hero parallax
-  var bar = h("div", { class: "progress", "aria-hidden": "true" }); document.body.appendChild(bar);
+  // sticky nav state, hero parallax
   var nav = $("#nav"), heroEl = $(".hero"), heroIn = $(".hero .inner"), ticking = false;
   function onScroll() {
     ticking = false;
     var y = window.pageYOffset, max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    bar.style.transform = "scaleX(" + Math.min(1, y / max).toFixed(4) + ")";
     nav.classList.toggle("stuck", y > 40);
     if (heroIn && !reduce) {
       var hh = heroEl.offsetHeight;
