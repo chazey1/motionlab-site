@@ -136,7 +136,7 @@
   });
   // Example videos are found by file name in /videos: exampletierone1.mp4, exampletierone2.mp4 ... (also exampletiertwo*, exampletierthree*, examplelongform*).
   // Upload the files, and they show up. Numbering can skip; up to 12 per group.
-  var allVideos = [], MAXV = 12;
+  var allVideos = [], MAXV = 20;
   function exists(url) {
     return fetch(url, { method: "HEAD" }).then(function (r) { return r.ok && /video|octet-stream/i.test(r.headers.get("content-type") || ""); }).catch(function () { return false; });
   }
