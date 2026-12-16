@@ -89,6 +89,23 @@
     if (reduce) { f.remove(); return; }
     var on = function () { f.classList.add("live"); };
     f.addEventListener("load", function () { setTimeout(on, 600); }); setTimeout(on, 5000);
+    // turn off YouTube captions: load the player API, then unload the captions module
+    try {
+      var src = f.getAttribute("src") || "";
+      if (src.indexOf("enablejsapi=1") < 0) f.setAttribute("src", src + "&enablejsapi=1&cc_load_policy=0&origin=" + encodeURIComponent(location.origin));
+      window.onYouTubeIframeAPIReady = function () {
+        try {
+          var p = new YT.Player("hv");
+          var off = function () { try { p.unloadModule("captions"); p.unloadModule("cc"); } catch (e) {} };
+          p.addEventListener("onReady", function () {
+            var fr = p.getIframe(); if (fr) { fr.classList.add("live"); fr.setAttribute("aria-hidden", "true"); }
+            off(); setTimeout(off, 1500);
+          });
+          p.addEventListener("onStateChange", off);
+        } catch (e) {}
+      };
+      var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.async = true; document.head.appendChild(s);
+    } catch (e) {}
   })();
   /* ---------- client logo marquee ----------
      Logos are read from /logos by name: clientlogo1 ... clientlogo16 (.png, .webp, .jpg, .jpeg or .svg, lowercase).

@@ -73,7 +73,7 @@ section{padding:96px 0;position:relative;overflow-x:clip}
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;min-height:max(100svh,min(56.25vw,118svh));display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4a0b13,#0d0708 70%);padding:130px 0 120px}
 .hero .yt{position:absolute;inset:0;overflow:hidden;container-type:size;background:#0d0708 url(https://i.ytimg.com/vi/dWoTIygtSZ8/maxresdefault.jpg) center/cover no-repeat}
-.hero .yt iframe{max-width:none;max-height:none;position:absolute;top:50%;left:50%;width:max(100vw,177.78svh);height:max(56.25vw,100svh);width:max(100cqw,177.78cqh);height:max(56.25cqw,100cqh);transform:translate(-50%,-50%) scale(1.02);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease .4s}
+.hero .yt iframe{max-width:none;max-height:none;position:absolute;top:50%;left:50%;width:100vw;height:56.25vw;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease .4s}
 .hero .yt iframe.live{opacity:1}
 .hero .shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(13,7,8,.42) 0%,rgba(13,7,8,.62) 75%),linear-gradient(180deg,rgba(13,7,8,.4),rgba(13,7,8,0) 30%,rgba(13,7,8,.7))}
 .hero .inner{position:relative;z-index:2}
@@ -110,12 +110,13 @@ section{padding:96px 0;position:relative;overflow-x:clip}
 
 /* ---------- services ---------- */
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-.svc{padding:26px 22px 28px;position:relative;transition:transform .2s,box-shadow .2s}
+.svc{padding:clamp(20px,2vw,28px) clamp(18px,1.8vw,24px) clamp(22px,2.2vw,30px);position:relative;transition:transform .22s ease,box-shadow .22s ease;transform-origin:center}
 .svc:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--sh)}
-.svc .ic{width:62px;height:62px;border-radius:50%;background:var(--red);border:2.5px solid var(--btn-bd);display:grid;place-items:center;margin-bottom:18px;box-shadow:3px 3px 0 var(--btn-bd)}
-.svc .ic svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.svc h3{font-size:25px;font-weight:800;margin-bottom:10px;text-transform:uppercase}
-.svc p{color:var(--mute);margin:0 0 14px}
+.grid4 .svc:hover{transform:translate(-3px,-3px) scale(1.06);z-index:3;box-shadow:11px 11px 0 var(--sh)}
+.svc .ic{width:clamp(50px,4.4vw,62px);height:clamp(50px,4.4vw,62px);border-radius:50%;background:var(--red);border:2.5px solid var(--btn-bd);display:grid;place-items:center;margin-bottom:clamp(14px,1.4vw,18px);box-shadow:3px 3px 0 var(--btn-bd)}
+.svc .ic svg{width:clamp(24px,2.2vw,30px);height:clamp(24px,2.2vw,30px);stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-size:clamp(19px,2.1vw,26px);font-weight:800;margin-bottom:10px;text-transform:uppercase;line-height:1.1}
+.svc p{color:var(--mute);margin:0 0 14px;font-size:clamp(14px,1.05vw,16px)}
 .svc a{font:800 14px var(--display);color:var(--red-hi)}
 :root[data-theme="light"] .svc a{color:var(--red)}
 .svc a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -415,7 +416,7 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 }
 @media(max-width:380px){.hero h1{font-size:46px}.stat{padding:24px 8px}.btn{padding:14px 16px}}
 @media(max-height:520px) and (orientation:landscape){.hero{min-height:auto;padding:96px 0 80px}.scrollcue{display:none}}
-@media(hover:none){.svc:hover,.prod:hover,.rev:hover,.vcard:hover,.faq details:hover{transform:none;box-shadow:6px 6px 0 var(--sh)}.card.glow::before{display:none}}
+@media(hover:none){.svc:hover,.grid4 .svc:hover,.prod:hover,.rev:hover,.vcard:hover,.faq details:hover{transform:none;box-shadow:6px 6px 0 var(--sh)}.card.glow::before{display:none}}
 @media(prefers-reduced-motion:reduce){
   .hero .herologo img,.hero .tag,.hero .tagline,.hero .sub,.hero .actions,.hero .chips{opacity:1!important;transform:none!important}
   .hero .yt iframe{opacity:1}
