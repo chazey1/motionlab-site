@@ -215,17 +215,46 @@
 
   function rate() { var t = Number(config.taxRate); if (!isFinite(t) || t < 0) t = 0.15; return t > 1 ? t / 100 : t; }
   function prod(sku) { for (var i = 0; i < catalog.length; i++) if (catalog[i].sku === sku) return catalog[i]; return null; }
+  var BULK = { t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 130]] }, t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]] } };
+  function bulkShortsPrice(sku, qty) {
+    var b = BULK[sku]; if (!b || qty < 10) return null;
+    var dp = [0];
+    for (var q = 1; q <= qty; q++) {
+      var best = dp[q - 1] + b.base;
+      for (var i = 0; i < b.bundles.length; i++) {
+        var sz = b.bundles[i][0], pr = b.bundles[i][1];
+        if (q >= sz && isFinite(dp[q - sz])) { var c = dp[q - sz] + pr; if (c < best) best = c; }
+      }
+      dp[q] = best;
+    }
+    return dp[qty];
+  }
   function saveCart() { store.set("ml_cart_v1", cart); }
   function lines() {
-    var out = [], subtotal = 0;
+    var out = [], subtotal = 0, discount = 0;
     cart.forEach(function (c) {
       var p = prod(c.sku); if (!p) return;
-      var vo = !!(c.vo && p.vo > 0), unit = r2(p.price + (vo ? p.vo : 0)), qty = Math.max(1, Math.min(p.max || 100, Math.floor(c.qty) || 1)), line = r2(unit * qty);
-      subtotal += line; out.push({ c: c, p: p, vo: vo, unit: unit, qty: qty, line: line });
+      var vo = !!(c.vo && p.vo > 0), qty = Math.max(1, Math.min(p.max || 100, Math.floor(c.qty) || 1));
+      var baseUnit = r2(p.price + (vo ? p.vo : 0));
+      var bulkShorts = bulkShortsPrice(p.sku, qty);
+      var unit, line, isBulk = false, saving = 0;
+      if (bulkShorts != null) {
+        isBulk = true;
+        var voCost = vo && BULK[p.sku] ? BULK[p.sku].voRate * qty : 0;
+        line = r2(bulkShorts + voCost);
+        unit = r2(line / qty);
+        var original = r2(baseUnit * qty);
+        saving = r2(original - line);
+      } else {
+        unit = baseUnit;
+        line = r2(unit * qty);
+      }
+      subtotal += line; discount += saving;
+      out.push({ c: c, p: p, vo: vo, unit: unit, qty: qty, line: line, bulk: isBulk, saving: saving });
     });
-    subtotal = r2(subtotal);
+    subtotal = r2(subtotal); discount = r2(discount);
     var tax = r2(subtotal * rate());
-    return { rows: out, subtotal: subtotal, tax: tax, total: r2(subtotal + tax) };
+    return { rows: out, subtotal: subtotal, tax: tax, total: r2(subtotal + tax), discount: discount };
   }
   function syncCart() {
     var L = lines(); // drop items that no longer exist, clamp quantities
@@ -271,18 +300,20 @@
     $("#notice").textContent = "";
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "The store is temporarily closed. Please check back soon, or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Online checkout is being set up. You can still order through our Discord." }));
+    $("#notice").appendChild(h("div", { class: "notice", text: "Bulk discount: Tier One and Tier Two shorts drop in price at 10, 20 and 30 shorts. Applied automatically in your cart." }));
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
       var isLong = p.cat === "long";
       var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
+      if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts" }));
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
       var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : ""), style: "--i:" + g.children.length },
         p.hot ? h("span", { class: "tag ribbon", text: "Most booked" }) : null,
         h("div", { class: "cat", text: CAT[p.cat] || p.cat }),
         h("h3", { text: p.name }),
-        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" })),
+        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" }), (p.sku === "t1" || p.sku === "t2") ? h("small", { text: p.sku === "t1" ? "Bulk: 10 for $45 · 20 for $85 · 30 for $130" : "Bulk: 10 for $65 · 20 for $125 · 30 for $185", style: "display:block;margin-top:4px;font-size:12px;color:var(--mute)" }) : null),
         pts,
         vo ? h("label", { class: "vo" }, vo, h("span", { text: "Human voiceover +" + usd(p.vo) + (isLong ? " per min" : " each") })) : null,
         isLong ? h("div", { class: "qlab", text: "Minutes of raw footage (max 600)" }) : null,
@@ -339,10 +370,12 @@
   $("#dClose").addEventListener("click", closeDrawer);
 
   function totalsBlock(L) {
-    return h("div", { class: "sums" },
-      h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: usd(L.subtotal) })),
-      h("div", {}, h("span", { text: "Tax (" + Math.round(rate() * 1000) / 10 + "%)" }), h("span", { text: usd(L.tax) })),
-      h("div", { class: "grand" }, h("span", { text: "Total" }), h("span", { text: usd(L.total) })));
+    var els = [];
+    els.push(h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: usd(L.subtotal) })));
+    if (L.discount && L.discount > 0) els.push(h("div", {}, h("span", { text: "Bulk discount" }), h("span", { text: "-" + usd(L.discount) })));
+    els.push(h("div", {}, h("span", { text: "Tax (" + Math.round(rate() * 1000) / 10 + "%)" }), h("span", { text: usd(L.tax) })));
+    els.push(h("div", { class: "grand" }, h("span", { text: "Total" }), h("span", { text: usd(L.total) })));
+    return h("div", { class: "sums" }, els);
   }
   function renderDrawer() {
     var body = $("#dBody"), foot = $("#dFoot"); body.textContent = ""; foot.textContent = ""; foot.hidden = false;
@@ -356,7 +389,8 @@
       var sumsWrap = h("div");
       L.rows.forEach(function (r) {
         var isLong = r.p.cat === "long";
-        var small = h("small", { text: (isLong ? r.qty + " min × " : usd(r.unit) + " × ") + (isLong ? usd(r.unit) : r.qty) });
+        var smallText = isLong ? (r.qty + " min × " + usd(r.unit)) : (usd(r.unit) + " × " + r.qty + (r.bulk ? " · bulk price" : ""));
+        var small = h("small", { text: smallText });
         var tot = h("div", { class: "tot", text: usd(r.line) });
         var q = isLong ? rangeCtl(r.qty, 1, maxMinutes(r.p), function (v) {
           r.qty = v; r.c.qty = v; r.line = r2(r.unit * v); saveCart();
