@@ -2,8 +2,6 @@ name: patch bulk pricing
 on:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/patch-bulk.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,5 +18,5 @@ jobs:
         run: |
           git config user.name "bulk-patch"
           git config user.email "bulk-patch@motionlab"
-          git add js/app.js
+          git add -A
           if git diff --cached --quiet; then echo "no changes"; else git commit -m "feat: bulk pricing for tier one and two"; git push; fi
