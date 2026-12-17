@@ -14,3 +14,6 @@
   .buy .qty input{flex:1 1 auto;width:auto}
   .buy .btn{flex:1 1 100%;width:100%;padding-inline:14px}
 }
+
+/* Reviews: show the name only, no profile picture or letter badge */
+.rev .rav{display:none}
