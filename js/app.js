@@ -301,12 +301,14 @@
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "The store is temporarily closed. Please check back soon, or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Online checkout is being set up. You can still order through our Discord." }));
     $("#notice").appendChild(h("div", { class: "notice", text: "Bulk discount: Tier One and Tier Two shorts drop in price at 10, 20 and 30 shorts. Applied automatically in your cart." }));
+    $("#notice").appendChild(h("div", { class: "notice", text: "Bulk discount: Tier One and Tier Two shorts drop in price at 10, 20 and 30 shorts. Applied automatically in your cart." }));
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
       var isLong = p.cat === "long";
       var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
+      if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts" }));
       if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts" }));
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
       var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : ""), style: "--i:" + g.children.length },
