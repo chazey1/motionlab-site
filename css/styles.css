@@ -650,3 +650,14 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
   .panel::before{transform:none!important;opacity:1!important}
   #faq details p{animation:none}
 }
+
+/* small screen nav fix */
+@media(max-width:380px){
+  .nav{gap:4px;padding:6px 6px 6px 8px}
+  .brand{gap:5px}
+  .brand-mark{width:24px;height:22px}
+  .brand-word{--h:11px}
+  .iconbtn{width:34px;height:34px;border-radius:10px}
+  .iconbtn svg{width:17px;height:17px}
+  .count{min-width:18px;height:18px;font-size:10px;top:-6px;right:-6px}
+}
