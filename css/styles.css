@@ -504,3 +504,19 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 .hero h1.herologo{margin:26px 0 18px;line-height:0;text-shadow:none;animation:none}
 .hero h1.herologo img{display:block;margin:0 auto;width:min(86vw,880px);height:auto;filter:drop-shadow(0 6px 0 rgba(120,0,10,.55)) drop-shadow(0 10px 30px rgba(0,0,0,.35));animation:logoIn .9s cubic-bezier(.2,.9,.3,1.1) .1s both}
 @keyframes logoIn{from{opacity:0;transform:translateY(28px) scale(.92)}to{opacity:1;transform:none}}
+
+/* bulk promo */
+.bulk-promo{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 22px;padding:16px 18px;border:2.5px dashed var(--red);border-radius:16px;background:linear-gradient(120deg,var(--surface),var(--bg2),var(--surface));background-size:200% 200%;overflow:hidden;animation:promoShift 9s ease-in-out infinite}
+.bulk-promo::after{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-130%);animation:promoShine 5.5s ease-in-out infinite;pointer-events:none}
+.bulk-promo .bp-tag{flex:none;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--red);border:2px solid var(--btn-bd);border-radius:999px;padding:6px 10px;box-shadow:0 3px 0 var(--btn-bd);animation:promoPulse 2.4s ease-in-out infinite}
+.bulk-promo .bp-head{display:flex;flex-direction:column;gap:2px;min-width:180px;flex:1 1 220px}
+.bulk-promo .bp-head strong{font:800 16px var(--display);line-height:1.15}
+.bulk-promo .bp-head small{color:var(--mute);font-size:12.5px}
+.bulk-promo .bp-plans{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.bulk-promo .bp-tier{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border:2px solid var(--bd);border-radius:12px;background:var(--surface);font:700 12px var(--mono);line-height:1.35}
+.bulk-promo .bp-tier em{font-style:normal;color:var(--red)}
+@keyframes promoShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes promoShine{0%,45%{transform:translateX(-130%)}75%,100%{transform:translateX(240%)}}
+@keyframes promoPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.04)}}
+@media (max-width:640px){.bulk-promo{padding:14px;gap:10px;border-radius:14px}.bulk-promo .bp-head{flex-basis:100%;min-width:0}.bulk-promo .bp-plans{width:100%}.bulk-promo .bp-tier{flex:1 1 100%;justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.bulk-promo,.bulk-promo::after,.bulk-promo .bp-tag{animation:none}}

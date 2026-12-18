@@ -300,7 +300,15 @@
     $("#notice").textContent = "";
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "The store is temporarily closed. Please check back soon, or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Online checkout is being set up. You can still order through our Discord." }));
-    $("#notice").appendChild(h("div", { class: "notice", text: "Bulk discount: Tier One and Tier Two shorts drop in price at 10, 20 and 30 shorts. Applied automatically in your cart." }));
+    var promo = h("div", { class: "bulk-promo", role: "note", "aria-label": "Bulk discount" },
+      h("span", { class: "bp-tag", text: "Bulk discount" }),
+      h("div", { class: "bp-head" },
+        h("strong", { text: "More shorts, lower price" }),
+        h("small", { text: "Discount applies by itself at 10, 20 and 30 shorts." })),
+      h("div", { class: "bp-plans" },
+        h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
+        h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" }))));
+    $("#notice").appendChild(promo);
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
       var isLong = p.cat === "long";
