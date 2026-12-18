@@ -661,3 +661,8 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
   .iconbtn svg{width:17px;height:17px}
   .count{min-width:18px;height:18px;font-size:10px;top:-6px;right:-6px}
 }
+
+/* panel polish */
+#store .prod{overflow:visible}
+#store .prod::before{border-radius:26px 26px 0 0}
+.no-js .panel.rv{opacity:1;transform:none;clip-path:none}
