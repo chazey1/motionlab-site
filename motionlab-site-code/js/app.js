@@ -211,7 +211,7 @@
       g.appendChild(h("article", { class: "card prod rv in" },
         h("div", { class: "cat", text: "Custom" }), h("h3", { text: "Server Trailer" }),
         h("div", { class: "price" }, "$20+", h("small", { text: "/ video" })),
-        h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 2–3 day turnaround" })),
+        h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 1–2 day turnaround" })),
         h("a", { class: "btn alt", href: "#contact", "data-plan": "Server Trailer", text: "Request a quote", onclick: function () { $("#plan").value = "Server Trailer"; } })));
     }
     if (!list.length) g.appendChild(h("div", { class: "storemsg card", style: "grid-column:1/-1", text: "Nothing here yet." }));

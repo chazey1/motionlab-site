@@ -308,6 +308,30 @@
       h("div", { class: "bp-plans" },
         h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
         h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" }))));
+    var svgNS = "http://www.w3.org/2000/svg";
+    var bsv = document.createElementNS(svgNS, "svg");
+    bsv.setAttribute("class", "bp-border");
+    bsv.setAttribute("aria-hidden", "true");
+    var brect = document.createElementNS(svgNS, "rect");
+    brect.setAttribute("x", "1.5");
+    brect.setAttribute("y", "1.5");
+    brect.setAttribute("rx", "14");
+    brect.setAttribute("ry", "14");
+    brect.setAttribute("fill", "none");
+    brect.setAttribute("stroke", "currentColor");
+    brect.setAttribute("stroke-width", "3");
+    brect.setAttribute("stroke-linecap", "round");
+    brect.setAttribute("stroke-dasharray", "0.1 9");
+    bsv.appendChild(brect);
+    function sizePromoBorder() {
+      var w = promo.clientWidth, h = promo.clientHeight;
+      brect.setAttribute("width", Math.max(0, w - 3));
+      brect.setAttribute("height", Math.max(0, h - 3));
+    }
+    sizePromoBorder();
+    if (window.ResizeObserver) new ResizeObserver(sizePromoBorder).observe(promo);
+    else window.addEventListener("resize", sizePromoBorder);
+    promo.insertBefore(bsv, promo.firstChild);
     $("#notice").appendChild(promo);
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
@@ -332,7 +356,7 @@
       g.appendChild(h("article", { class: "card glow prod rv in", style: "--i:" + g.children.length },
         h("div", { class: "cat", text: "Custom" }), h("h3", { text: "Server Trailer" }),
         h("div", { class: "price" }, "$20+", h("small", { text: "/ video" })),
-        h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 2–3 day turnaround" })),
+        h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 1–2 day turnaround" })),
         h("a", { class: "btn alt", href: "#contact", "data-plan": "Server Trailer", text: "Request a quote", onclick: function () { $("#plan").value = "Server Trailer"; } })));
     }
     if (!list.length) g.appendChild(h("div", { class: "storemsg card", style: "grid-column:1/-1", text: "Nothing here yet." }));
