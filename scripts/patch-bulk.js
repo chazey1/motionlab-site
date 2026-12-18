@@ -2,10 +2,16 @@ const fs = require("fs");
 
 const cssFile = "css/styles.css";
 let c = fs.readFileSync(cssFile, "utf8");
-const marker = "/* bulk promo animated border */";
+const marker = "/* bulk promo moving dots */";
 if (!c.includes(marker)) {
-  c += `\n${marker}\n.bulk-promo{border:0;isolation:isolate}\n.bulk-promo::before{content:"";position:absolute;inset:0;padding:2.5px;border-radius:inherit;background:repeating-linear-gradient(45deg,var(--red) 0 7px,transparent 7px 14px);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:promoDots .8s linear infinite;pointer-events:none;z-index:1}\n.bulk-promo::after{z-index:2}\n.bulk-promo > *{position:relative;z-index:3}\n@keyframes promoDots{to{background-position:14px 14px}}\n@media (prefers-reduced-motion:reduce){.bulk-promo::before{animation:none}}\n`;
+  c += `\n${marker}\n.bulk-promo::before{background-image:radial-gradient(circle,var(--red) 0 1.4px,transparent 1.6px);background-size:9px 9px;background-repeat:repeat;animation:promoDotsMove .7s linear infinite}\n@keyframes promoDotsMove{to{background-position:9px 9px}}\n@media (prefers-reduced-motion:reduce){.bulk-promo::before{animation:none}}\n`;
   fs.writeFileSync(cssFile, c);
 }
 
-console.log("animated border updated");
+const htmlFile = "index.html";
+let h = fs.readFileSync(htmlFile, "utf8");
+h = h.replace('href="css/styles.css"', 'href="css/styles.css?v=2"');
+h = h.replace('src="js/app.js"', 'src="js/app.js?v=3"');
+fs.writeFileSync(htmlFile, h);
+
+console.log("moving dots updated");
