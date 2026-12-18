@@ -298,13 +298,13 @@
     var g = $("#pgrid"); g.textContent = "";
     var open = config.storeOpen;
     $("#notice").textContent = "";
-    if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "The store is temporarily closed. Please check back soon, or message us on Discord." }));
-    else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Online checkout is being set up. You can still order through our Discord." }));
+    if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "Store is closed. Check back soon or message us on Discord." }));
+    else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Checkout is being set up. Order on Discord." }));
     var promo = h("div", { class: "bulk-promo", role: "note", "aria-label": "Bulk discount" },
       h("span", { class: "bp-tag", text: "Bulk discount" }),
       h("div", { class: "bp-head" },
         h("strong", { text: "More shorts, lower price" }),
-        h("small", { text: "Discount applies by itself at 10, 20 and 30 shorts." })),
+        h("small", { text: "Auto-applies at 10, 20 and 30 shorts." })),
       h("div", { class: "bp-plans" },
         h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
         h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" }))));
@@ -415,7 +415,7 @@
     if (view === "cart") {
       $("#dTitle").textContent = "Your cart";
       if (!L.rows.length) {
-        body.appendChild(h("div", { class: "empty" }, h("b", { text: "Your cart is empty" }), h("p", { text: "Pick a short, a package or long-form to get started." }), h("a", { class: "btn", href: "#store", text: "Browse the store", onclick: closeDrawer })));
+        body.appendChild(h("div", { class: "empty" }, h("b", { text: "Your cart is empty" }), h("p", { text: "Add a short, pack or long-form." }), h("a", { class: "btn", href: "#store", text: "Browse the store", onclick: closeDrawer })));
         foot.hidden = true; return;
       }
       var sumsWrap = h("div");
