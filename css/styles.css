@@ -528,3 +528,8 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 .bulk-promo > *{position:relative;z-index:3}
 @keyframes promoDots{to{background-position:14px 14px}}
 @media (prefers-reduced-motion:reduce){.bulk-promo::before{animation:none}}
+
+/* bulk promo moving dots */
+.bulk-promo::before{background-image:radial-gradient(circle,var(--red) 0 1.4px,transparent 1.6px);background-size:9px 9px;background-repeat:repeat;animation:promoDotsMove .7s linear infinite}
+@keyframes promoDotsMove{to{background-position:9px 9px}}
+@media (prefers-reduced-motion:reduce){.bulk-promo::before{animation:none}}
