@@ -328,11 +328,11 @@
       brect.setAttribute("width", Math.max(0, w - 3));
       brect.setAttribute("height", Math.max(0, h - 3));
     }
+    promo.insertBefore(bsv, promo.firstChild);
+    $("#notice").appendChild(promo);
     sizePromoBorder();
     if (window.ResizeObserver) new ResizeObserver(sizePromoBorder).observe(promo);
     else window.addEventListener("resize", sizePromoBorder);
-    promo.insertBefore(bsv, promo.firstChild);
-    $("#notice").appendChild(promo);
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
       var isLong = p.cat === "long";

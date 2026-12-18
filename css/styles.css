@@ -540,3 +540,7 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 .bulk-promo .bp-border rect{animation:promoMarch .7s linear infinite}
 @keyframes promoMarch{to{stroke-dashoffset:-9.1}}
 @media (prefers-reduced-motion:reduce){.bulk-promo .bp-border rect{animation:none}}
+
+/* bulk promo svg size */
+.bulk-promo .bp-border rect{width:calc(100% - 3px);height:calc(100% - 3px);animation:promoMarch .7s linear infinite}
+@media (prefers-reduced-motion:reduce){.bulk-promo .bp-border rect{animation:none}}
