@@ -457,6 +457,7 @@
       var err = h("div", { class: "err", id: "ppErr", role: "alert" }); body.appendChild(err);
       body.appendChild(h("div", { id: "pp" }, h("p", { class: "fine", text: "Loading secure payment…" })));
       body.appendChild(h("p", { class: "fine", text: "Payments are processed by PayPal. We never see your card details." }));
+      body.appendChild(h("p", { class: "fine" }, "By ordering you agree to our ", h("a", { href: "terms.html", target: "_blank", rel: "noopener", text: "Terms of Service" }), "."));
       mountPayPal();
     } else if (view === "done") {
       $("#dTitle").textContent = "Order placed"; foot.hidden = true;
