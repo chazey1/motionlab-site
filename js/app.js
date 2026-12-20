@@ -529,7 +529,7 @@
         return h("label", { class: "field" }, h("span", { text: label }), inp);
       }
       body.appendChild(fld("Your name", "name", { max: 80, ac: "name" }));
-      body.appendChild(fld("Email (for your invoice & order updates)", "email", { max: 120, ac: "email", type: "email" }));
+      body.appendChild(fld("Email (for your invoice & order updates from help@motion-lab.in)", "email", { max: 120, ac: "email", type: "email" }));
       body.appendChild(fld("Discord username (optional)", "discord", { max: 60 }));
       body.appendChild(fld("Notes for your editor (optional)", "notes", { max: 1500, area: true, ph: "Links to footage, server IP, style references…" }));
       body.appendChild(h("div", { class: "sec", style: "margin-top:6px" }, totalsBlock(L)));
@@ -545,6 +545,7 @@
       ok.innerHTML = '<div class="big"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>';
       ok.appendChild(h("h3", { text: "Payment received!" }));
       ok.appendChild(h("p", { text: "Thank you. We'll assign an editor shortly. Save your order ID to track progress and chat with your editor." }));
+      ok.appendChild(h("p", { class: "fine" }, "Need help? Email ", h("a", { href: "mailto:help@motion-lab.in", text: "help@motion-lab.in", style: "color:var(--red);text-decoration:underline" }), ". Add us to your contacts so order updates do not go to spam."));
       ok.appendChild(h("div", { class: "id", text: d.orderId || "" }));
       var inv = h("a", { class: "btn alt", href: "#", target: "_blank", rel: "noopener", text: "View invoice", hidden: true });
       ok.appendChild(h("div", { style: "display:grid;gap:12px;margin-top:10px" },
@@ -564,7 +565,7 @@
       var s = document.createElement("script");
       s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(config.paypalClientId) + "&currency=USD&intent=capture&components=buttons";
       s.onload = function () { window.paypal ? res(window.paypal) : rej(new Error("PayPal failed to load.")); };
-      s.onerror = function () { ppPromise = null; rej(new Error("PayPal couldn't load. Turn off any ad blocker and try again, or order on Discord.")); };
+      s.onerror = function () { ppPromise = null; rej(new Error("PayPal couldn't load. Turn off any ad blocker and try again, or order on Discord or email help@motion-lab.in.")); };
       document.head.appendChild(s);
     });
     return ppPromise;
@@ -577,7 +578,7 @@
   }
   function mountPayPal() {
     var box = $("#pp"); if (!box) return;
-    if (!config.paypal || !config.paypalClientId) { box.textContent = ""; box.appendChild(h("p", { class: "err", text: "Checkout isn't available right now. Please order on Discord." })); return; }
+    if (!config.paypal || !config.paypalClientId) { box.textContent = ""; box.appendChild(h("p", { class: "err", text: "Checkout isn't available right now. Please order on Discord or email help@motion-lab.in." })); return; }
     var pending = null;
     loadPayPal().then(function (paypal) {
       var b = $("#pp"); if (!b || view !== "checkout") return; b.textContent = "";
@@ -609,7 +610,7 @@
         onCancel: function () { toast("Payment cancelled. Your cart is still saved."); },
         onError: function (err) { setErr((err && err.message) ? err.message : "Something went wrong with the payment. You haven't been charged."); }
       });
-      if (ppButtons.isEligible && !ppButtons.isEligible()) { b.appendChild(h("p", { class: "err", text: "PayPal isn't available in this browser. Please order on Discord." })); return; }
+      if (ppButtons.isEligible && !ppButtons.isEligible()) { b.appendChild(h("p", { class: "err", text: "PayPal isn't available in this browser. Please order on Discord or email help@motion-lab.in." })); return; }
       ppButtons.render("#pp");
     }).catch(function (e) { var b = $("#pp"); if (b) { b.textContent = ""; b.appendChild(h("p", { class: "err", text: e.message })); } });
   }
@@ -646,7 +647,7 @@
       if (!id.value.trim() || !okEmail(em.value.trim())) { er.textContent = "Enter your order ID and the email you used."; return; }
       lookup({ orderId: id.value.trim().toUpperCase(), email: em.value.trim() });
     });
-    body.appendChild(f); setTimeout(function () { id.focus(); }, 60);
+    body.appendChild(f); body.appendChild(h("p", { class: "fine" }, "Need help with an order? Email ", h("a", { href: "mailto:help@motion-lab.in", text: "help@motion-lab.in", style: "color:var(--red);text-decoration:underline" }), ".")); setTimeout(function () { id.focus(); }, 60);
   }
   async function lookup(c) {
     var body = $("#tBody"); body.textContent = "Looking up your order…";
