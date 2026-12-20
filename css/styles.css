@@ -571,3 +571,21 @@ html,body{max-width:100%}
 @media(max-width:620px){
   #services .grid4{grid-template-columns:1fr}
 }
+
+/* winter sale promo + coupon */
+.winter-promo .bp-head{flex:1 1 260px}
+.winter-promo .bp-plans{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.winter-promo .bp-tier{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 8px;width:100%}
+.winter-promo .bp-tier span{font-weight:500;overflow-wrap:anywhere;min-width:0}
+@media(max-width:900px){.winter-promo .bp-plans{grid-template-columns:1fr}}
+@media(max-width:640px){.winter-promo .bp-tier{justify-content:flex-start}}
+.coupon-box{margin-bottom:14px}
+.coupon-row{display:flex;gap:8px;align-items:stretch}
+.coupon-row input{flex:1;min-width:0;background:var(--bg);border:2.5px solid var(--bd);border-radius:12px;padding:10px 12px;outline:none;font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.coupon-row input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(225,29,46,.25)}
+.coupon-row .btn{flex:none}
+.coupon-applied{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:2px dashed var(--red);border-radius:12px;background:var(--surface);font-size:13px}
+.coupon-applied b{font-family:var(--mono);color:var(--red);letter-spacing:.04em}
+.coupon-applied .rm{background:none;border:0;color:var(--mute);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.coupon-applied .rm:hover{color:var(--red-hi)}
+.coupon-msg{font-size:12px;color:var(--mute);margin-top:6px}

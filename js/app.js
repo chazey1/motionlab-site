@@ -215,19 +215,45 @@
 
   function rate() { var t = Number(config.taxRate); if (!isFinite(t) || t < 0) t = 0.15; return t > 1 ? t / 100 : t; }
   function prod(sku) { for (var i = 0; i < catalog.length; i++) if (catalog[i].sku === sku) return catalog[i]; return null; }
-  var BULK = { t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 130]] }, t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]] } };
-  function bulkShortsPrice(sku, qty) {
-    var b = BULK[sku]; if (!b || qty < 10) return null;
+  var SALE_START = Date.parse("2026-12-17T00:00:00+05:30"), SALE_END = Date.parse("2026-12-28T00:00:00+05:30"), SALE_CODE = "WINTER10";
+  var WINTER_BUNDLES = { t1: [[10, 40], [20, 80], [30, 125], [40, 190], [60, 250]], t2: [[10, 60], [20, 120], [30, 180], [40, 245]], t3: [[10, 90], [20, 190], [30, 270], [40, 355]] };
+  function saleOn() { var t = Date.now(); return t >= SALE_START && t < SALE_END; }
+  var BULK = {
+    t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 130]], sale: WINTER_BUNDLES.t1 },
+    t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]], sale: WINTER_BUNDLES.t2 },
+    t3: { base: 10, voRate: 0, bundles: [], sale: WINTER_BUNDLES.t3 }
+  };
+  function bundlePrice(bundles, base, qty) {
     var dp = [0];
     for (var q = 1; q <= qty; q++) {
-      var best = dp[q - 1] + b.base;
-      for (var i = 0; i < b.bundles.length; i++) {
-        var sz = b.bundles[i][0], pr = b.bundles[i][1];
+      var best = dp[q - 1] + base;
+      for (var i = 0; i < bundles.length; i++) {
+        var sz = bundles[i][0], pr = bundles[i][1];
         if (q >= sz && isFinite(dp[q - sz])) { var c = dp[q - sz] + pr; if (c < best) best = c; }
       }
       dp[q] = best;
     }
     return dp[qty];
+  }
+  function bulkShortsPrice(sku, qty) {
+    var b = BULK[sku]; if (!b || qty < 10) return null;
+    var regularPrice = b.bundles.length ? bundlePrice(b.bundles, b.base, qty) : null;
+    if (saleOn()) {
+      var exactSale = null;
+      for (var i = 0; i < b.sale.length; i++) if (b.sale[i][0] === qty) exactSale = b.sale[i][1];
+      if (exactSale != null) return regularPrice != null ? Math.min(regularPrice, exactSale) : exactSale;
+      return bundlePrice(b.bundles.concat(b.sale), b.base, qty);
+    }
+    return regularPrice;
+  }
+  var coupon = store.get("ml_coupon", null);
+  if (!coupon || typeof coupon !== "object" || !coupon.code) coupon = null;
+  function couponUsable() { return !!(coupon && coupon.code && (!coupon.expires_at || Date.now() <= Date.parse(coupon.expires_at))); }
+  function couponDiscount(subtotal) {
+    if (!couponUsable()) return 0;
+    if (subtotal < (Number(coupon.min_subtotal) || 0)) return 0;
+    var raw = coupon.type === "fixed" ? Number(coupon.value) : subtotal * Number(coupon.value) / 100;
+    return Math.max(0, Math.min(subtotal, r2(raw)));
   }
   function saveCart() { store.set("ml_cart_v1", cart); }
   function lines() {
@@ -253,8 +279,10 @@
       out.push({ c: c, p: p, vo: vo, unit: unit, qty: qty, line: line, bulk: isBulk, saving: saving });
     });
     subtotal = r2(subtotal); discount = r2(discount);
-    var tax = r2(subtotal * rate());
-    return { rows: out, subtotal: subtotal, tax: tax, total: r2(subtotal + tax), discount: discount };
+    var cpDiscount = couponDiscount(subtotal);
+    var taxable = r2(subtotal - cpDiscount);
+    var tax = r2(taxable * rate());
+    return { rows: out, subtotal: subtotal, tax: tax, total: r2(taxable + tax), discount: discount, coupon: couponUsable() ? coupon : null, couponDiscount: cpDiscount };
   }
   function syncCart() {
     var L = lines(); // drop items that no longer exist, clamp quantities
@@ -300,14 +328,25 @@
     $("#notice").textContent = "";
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "Store is closed. Check back soon or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Checkout is being set up. Order on Discord." }));
-    var promo = h("div", { class: "bulk-promo", role: "note", "aria-label": "Bulk discount" },
-      h("span", { class: "bp-tag", text: "Bulk discount" }),
-      h("div", { class: "bp-head" },
-        h("strong", { text: "More shorts, lower price" }),
-        h("small", { text: "Auto-applies at 10, 20 and 30 shorts." })),
-      h("div", { class: "bp-plans" },
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" }))));
+    var sale = saleOn();
+    var promo = sale
+      ? h("div", { class: "bulk-promo winter-promo", role: "note", "aria-label": "Winter Sale" },
+          h("span", { class: "bp-tag", text: "❄ Winter Sale" }),
+          h("div", { class: "bp-head" },
+            h("strong", { text: "Winter Sale: lowest prices on 10+ shorts" }),
+            h("small", { text: "Auto-applies at 10+ shorts. Ends 28 Dec, 12 AM IST. Use code " + SALE_CODE + " for an extra 10% off at checkout." })),
+          h("div", { class: "bp-plans" },
+            h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $40 · 20: $80 · 30: $125 · 40: $190 · 60: $250" })),
+            h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $60 · 20: $120 · 30: $180 · 40: $245" })),
+            h("span", { class: "bp-tier" }, h("em", { text: "Tier Three" }), h("span", { text: "10: $90 · 20: $190 · 30: $270 · 40: $355" }))))
+      : h("div", { class: "bulk-promo", role: "note", "aria-label": "Bulk discount" },
+          h("span", { class: "bp-tag", text: "Bulk discount" }),
+          h("div", { class: "bp-head" },
+            h("strong", { text: "More shorts, lower price" }),
+            h("small", { text: "Auto-applies at 10, 20 and 30 shorts." })),
+          h("div", { class: "bp-plans" },
+            h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
+            h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" }))));
     var svgNS = "http://www.w3.org/2000/svg";
     var bsv = document.createElementNS(svgNS, "svg");
     bsv.setAttribute("class", "bp-border");
@@ -339,13 +378,17 @@
       var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
-      if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts" }));
+      if (sale && WINTER_BUNDLES[p.sku]) pts.appendChild(h("li", { text: "Winter Sale price at 10+ shorts" }));
+      else if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts" }));
+      var bulkText = sale && WINTER_BUNDLES[p.sku]
+        ? "Winter Sale: " + WINTER_BUNDLES[p.sku].map(function (b) { return b[0] + " for $" + b[1]; }).join(" · ")
+        : p.sku === "t1" ? "Bulk: 10 for $45 · 20 for $85 · 30 for $130" : p.sku === "t2" ? "Bulk: 10 for $65 · 20 for $125 · 30 for $185" : "";
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
       var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : ""), style: "--i:" + g.children.length },
         p.hot ? h("span", { class: "tag ribbon", text: "Most booked" }) : null,
         h("div", { class: "cat", text: CAT[p.cat] || p.cat }),
         h("h3", { text: p.name }),
-        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" }), (p.sku === "t1" || p.sku === "t2") ? h("small", { text: p.sku === "t1" ? "Bulk: 10 for $45 · 20 for $85 · 30 for $130" : "Bulk: 10 for $65 · 20 for $125 · 30 for $185", style: "display:block;margin-top:4px;font-size:12px;color:var(--mute)" }) : null),
+        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" }), bulkText ? h("small", { text: bulkText, style: "display:block;margin-top:4px;font-size:12px;color:var(--mute)" }) : null),
         pts,
         vo ? h("label", { class: "vo" }, vo, h("span", { text: "Human voiceover +" + usd(p.vo) + (isLong ? " per min" : " each") })) : null,
         isLong ? h("div", { class: "qlab", text: "Minutes of raw footage (max 600)" }) : null,
@@ -404,10 +447,38 @@
   function totalsBlock(L) {
     var els = [];
     els.push(h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: usd(L.subtotal) })));
-    if (L.discount && L.discount > 0) els.push(h("div", {}, h("span", { text: "Bulk discount" }), h("span", { text: "-" + usd(L.discount) })));
+    if (L.discount && L.discount > 0) els.push(h("div", {}, h("span", { text: saleOn() ? "Bulk / Winter Sale savings" : "Bulk discount" }), h("span", { text: "-" + usd(L.discount) })));
+    if (L.coupon && L.couponDiscount > 0) els.push(h("div", {}, h("span", { text: "Coupon (" + L.coupon.code + ")" }), h("span", { text: "-" + usd(L.couponDiscount) })));
     els.push(h("div", {}, h("span", { text: "Tax (" + Math.round(rate() * 1000) / 10 + "%)" }), h("span", { text: usd(L.tax) })));
     els.push(h("div", { class: "grand" }, h("span", { text: "Total" }), h("span", { text: usd(L.total) })));
     return h.apply(null, ["div", { class: "sums" }].concat(els));
+  }
+  function couponBox(L) {
+    var box = h("div", { class: "coupon-box" });
+    if (L.coupon && L.couponDiscount > 0) {
+      box.appendChild(h("div", { class: "coupon-applied" },
+        h("span", {}, "Coupon ", h("b", { text: L.coupon.code }), " applied"),
+        h("button", { class: "rm", type: "button", text: "Remove", onclick: function () { coupon = null; store.set("ml_coupon", null); renderDrawer(); } })));
+      return box;
+    }
+    var inp = h("input", { type: "text", maxlength: 24, placeholder: "Coupon code", value: coupon && coupon.code ? coupon.code : "", autocomplete: "off", "aria-label": "Coupon code" });
+    var msg = h("div", { class: "coupon-msg", role: "status" });
+    var btn = h("button", { class: "btn alt sm", type: "button", text: "Apply", onclick: async function () {
+      var code = inp.value.trim().toUpperCase();
+      if (!code) { msg.textContent = "Enter a coupon code."; return; }
+      btn.disabled = true; msg.textContent = "Checking…";
+      try {
+        var r = await api("/api/coupon/validate", { code: code, items: L.rows.map(function (x) { return { sku: x.p.sku, qty: x.qty, vo: x.vo }; }) });
+        coupon = r.coupon || { code: r.code, type: r.type, value: r.value, min_subtotal: r.min_subtotal || 0 };
+        store.set("ml_coupon", coupon);
+        renderDrawer();
+      } catch (e) { btn.disabled = false; msg.textContent = e.message; }
+    } });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); btn.click(); } });
+    box.appendChild(h("div", { class: "coupon-row" }, inp, btn));
+    if (coupon && coupon.code) box.appendChild(h("div", { class: "coupon-msg", text: "This coupon needs a subtotal of at least $" + Number(coupon.min_subtotal || 0).toFixed(2) + "." }));
+    box.appendChild(msg);
+    return box;
   }
   function renderDrawer() {
     var body = $("#dBody"), foot = $("#dFoot"); body.textContent = ""; foot.textContent = ""; foot.hidden = false;
@@ -421,7 +492,7 @@
       var sumsWrap = h("div");
       L.rows.forEach(function (r) {
         var isLong = r.p.cat === "long";
-        var smallText = isLong ? (r.qty + " min × " + usd(r.unit)) : (usd(r.unit) + " × " + r.qty + (r.bulk ? " · bulk price" : ""));
+        var smallText = isLong ? (r.qty + " min × " + usd(r.unit)) : (usd(r.unit) + " × " + r.qty + (r.bulk ? (saleOn() ? " · winter sale price" : " · bulk price") : ""));
         var small = h("small", { text: smallText });
         var tot = h("div", { class: "tot", text: usd(r.line) });
         var q = isLong ? rangeCtl(r.qty, 1, maxMinutes(r.p), function (v) {
@@ -435,6 +506,7 @@
           h("div", { class: "ctl" }, q.el, h("button", { class: "rm", type: "button", text: "Remove", onclick: function () { cart = cart.filter(function (x) { return x !== r.c; }); saveCart(); renderDrawer(); } }))));
       });
       sumsWrap.appendChild(totalsBlock(L));
+      foot.appendChild(couponBox(L));
       foot.appendChild(sumsWrap);
       foot.appendChild(h("button", { class: "btn", type: "button", style: "width:100%;margin-top:16px", text: config.storeOpen ? "Checkout" : "Store closed", disabled: !config.storeOpen || !config.paypal, onclick: function () { view = "checkout"; renderDrawer(); } }));
       if (!config.paypal) foot.appendChild(h("p", { class: "fine", text: "Online checkout isn't available right now. Message us on Discord to order." }));
@@ -511,18 +583,21 @@
         },
         createOrder: async function () {
           var L = lines();
-          var d = await api("/api/checkout/paypal/create", {
-            name: String(cust.name).trim(), email: String(cust.email).trim(), discord: String(cust.discord || "").trim(), notes: String(cust.notes || "").trim(),
-            items: L.rows.map(function (r) { return { sku: r.p.sku, qty: r.qty, vo: r.vo }; })
-          });
-          pending = d; return d.paypalOrderId;
+          try {
+            var d = await api("/api/checkout/paypal/create", {
+              name: String(cust.name).trim(), email: String(cust.email).trim(), discord: String(cust.discord || "").trim(), notes: String(cust.notes || "").trim(),
+              coupon: L.coupon && L.couponDiscount > 0 ? L.coupon.code : "",
+              items: L.rows.map(function (r) { return { sku: r.p.sku, qty: r.qty, vo: r.vo }; })
+            });
+            pending = d; return d.paypalOrderId;
+          } catch (e) { setErr(e.message); throw e; }
         },
         onApprove: async function (data) {
           var d = await api("/api/checkout/paypal/capture", { orderId: pending.orderId, paypalOrderId: data.orderID });
           var list = store.get("ml_orders", []); if (!Array.isArray(list)) list = [];
           list = list.filter(function (x) { return x.id !== d.orderId; }); list.unshift({ id: d.orderId, token: d.token });
           store.set("ml_orders", list.slice(0, 8));
-          cart = []; saveCart(); doneInfo = d; view = "done"; syncCart(); renderDrawer();
+          cart = []; saveCart(); coupon = null; store.set("ml_coupon", null); doneInfo = d; view = "done"; syncCart(); renderDrawer();
         },
         onCancel: function () { toast("Payment cancelled. Your cart is still saved."); },
         onError: function (err) { setErr((err && err.message) ? err.message : "Something went wrong with the payment. You haven't been charged."); }
@@ -600,6 +675,9 @@
     var it = $("#oItems"); it.textContent = "";
     it.appendChild(h("h4", { text: "Items" }));
     (o.items || []).forEach(function (i2) { it.appendChild(h("div", { style: "display:flex;justify-content:space-between;gap:12px;padding:4px 0" }, h("span", { text: i2.qty + " × " + i2.name }), h("b", { text: usd(i2.line) }))); });
+    if (o.subtotal != null) it.appendChild(h("div", { style: "display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--mute)" }, h("span", { text: "Subtotal" }), h("span", { text: usd(o.subtotal) })));
+    if (o.couponDiscount > 0) it.appendChild(h("div", { style: "display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--mute)" }, h("span", { text: "Coupon" + (o.coupon ? " (" + o.coupon + ")" : "") }), h("span", { text: "-" + usd(o.couponDiscount) })));
+    if (o.tax != null) it.appendChild(h("div", { style: "display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--mute)" }, h("span", { text: "Tax" }), h("span", { text: usd(o.tax) })));
     it.appendChild(h("div", { style: "display:flex;justify-content:space-between;padding-top:8px;margin-top:6px;border-top:2px solid var(--bd);font-weight:800" }, h("span", { text: "Total paid" }), h("span", { text: usd(o.total) })));
     if (o.invoiceUrl) it.appendChild(h("a", { class: "btn alt sm", style: "margin-top:14px", href: API + o.invoiceUrl, target: "_blank", rel: "noopener", text: "View invoice " + (o.invoiceNo || "") }));
     var chat = $("#oChat"), prev = $("#tMsg") ? $("#tMsg").value : "", hadFocus = document.activeElement && document.activeElement.id === "tMsg";
