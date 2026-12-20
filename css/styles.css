@@ -589,3 +589,23 @@ html,body{max-width:100%}
 .coupon-applied .rm{background:none;border:0;color:var(--mute);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .coupon-applied .rm:hover{color:var(--red-hi)}
 .coupon-msg{font-size:12px;color:var(--mute);margin-top:6px}
+
+/* winter theme (17-27 Dec) */
+html.winter{--snow:rgba(255,255,255,.9);--frost:rgba(150,205,255,.16);--ice:#9bd4ff}
+:root[data-theme="light"].winter{--snow:rgba(70,130,200,.45);--frost:rgba(120,180,255,.2);--ice:#2f7fb8}
+html.winter body{background-image:radial-gradient(ellipse at 50% 0,var(--frost),transparent 52%),radial-gradient(ellipse at 50% 100%,var(--frost),transparent 45%);background-attachment:fixed;background-repeat:no-repeat}
+.winter-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;contain:strict}
+.winter-snow i{position:absolute;top:-12vh;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--snow);opacity:var(--o);box-shadow:0 0 6px rgba(180,225,255,.65);animation:snowFall var(--d) linear var(--dl) infinite;will-change:transform}
+@keyframes snowFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}100%{transform:translate3d(var(--dx),112vh,0) rotate(360deg)}}
+.winter-chip{display:flex;width:fit-content;align-items:center;justify-content:center;gap:8px;margin:0 auto 16px;padding:9px 15px;border:2px solid rgba(190,228,255,.7);border-radius:999px;background:linear-gradient(105deg,rgba(225,29,46,.95),rgba(125,18,32,.95));color:#fff;font:700 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;line-height:1.3;box-shadow:0 4px 0 var(--btn-bd),0 0 26px rgba(155,212,255,.35);transition:transform .15s,box-shadow .15s}
+.winter-chip:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--btn-bd),0 0 32px rgba(155,212,255,.5)}
+html.winter .nav{border-color:color-mix(in srgb,var(--ice) 30%,var(--bd));box-shadow:0 5px 0 var(--sh),0 0 26px rgba(155,212,255,.2)}
+html.winter .winter-promo .bp-border{color:var(--ice)}
+html.winter .winter-promo .bp-tier{background:linear-gradient(135deg,var(--surface),var(--surface2));border-color:color-mix(in srgb,var(--ice) 35%,var(--bd))}
+html.winter .winter-promo .bp-tier em{color:var(--red)}
+html.winter .bulk-promo-sep .bp-tag{background:var(--surface);color:var(--ink);border-color:var(--bd)}
+html.winter .tag{box-shadow:3px 3px 0 var(--btn-bd),0 0 0 3px rgba(155,212,255,.14)}
+html.winter .bulk-promo{margin-bottom:16px}
+html.winter .hero .shade{background:radial-gradient(ellipse at center,rgba(13,7,8,.42) 0%,rgba(13,7,8,.62) 75%),linear-gradient(180deg,rgba(25,65,110,.28),rgba(13,7,8,.08) 30%,rgba(13,7,8,.7))}
+@media(max-width:640px){.winter-chip{font-size:10px;letter-spacing:.03em;padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.winter-snow{display:none}.winter-chip{transition:none}}
