@@ -32,12 +32,18 @@
 
   function makeChip() {
     var inner = document.querySelector(".hero .inner");
-    if (!inner || inner.querySelector(".winter-chip")) return;
+    if (!inner || inner.querySelector(".winter-deal")) return;
     var chip = document.createElement("a");
-    chip.className = "winter-chip";
+    chip.className = "winter-deal";
     chip.href = "#store";
-    chip.setAttribute("aria-label", "Winter Sale prices apply automatically on 10+ shorts. Ends 27 December.");
-    chip.textContent = "❄ Winter Sale · 17–27 Dec · auto-applied on 10+ shorts";
+    chip.setAttribute("aria-label", "Winter Sale: lower prices apply automatically on 10 or more shorts. Ends 27 December.");
+    chip.innerHTML =
+      '<span class="wd-main"><svg class="wd-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M12 2.6v18.8M3.9 7.3l16.2 9.4M20.1 7.3L3.9 16.7"/>' +
+      '<path d="M9.9 4.5L12 6.4l2.1-1.9M9.9 19.5L12 17.6l2.1 1.9"/>' +
+      '</svg>Winter Sale</span>' +
+      '<span class="wd-body"><b>10+ shorts</b><span>auto-applied</span></span>' +
+      '<span class="wd-end"><em>Ends</em><b>27 Dec</b></span>';
     inner.insertBefore(chip, inner.firstChild);
   }
 
@@ -54,7 +60,7 @@
     root.classList.remove("winter");
     var s = document.getElementById("winterSnow");
     if (s && s.parentNode) s.parentNode.removeChild(s);
-    var c = document.querySelector(".winter-chip");
+    var c = document.querySelector(".winter-deal");
     if (c && c.parentNode) c.parentNode.removeChild(c);
     if (timer) { clearTimeout(timer); timer = null; }
   }
