@@ -772,5 +772,143 @@
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
+  /* ---------- help chat widget (MotionLab support, admin "Chaze") ---------- */
+  (function () {
+    var wrap = $("#helpWrap"), fab = $("#helpFab"), panel = $("#helpPanel"), body = $("#helpBody"),
+      stEl = $("#helpStatus"), unreadEl = $("#helpUnread"), closeBtn = $("#helpClose");
+    if (!wrap || !fab) return;
+    var KEY = "ml_support_v1", S = store.get(KEY, null), chat = null, online = false, agent = "Chaze", open = false, timer = null, msgsSig = "";
+    function saveS() { try { if (S) store.set(KEY, S); else localStorage.removeItem(KEY); } catch (e) {} }
+    function setStatus() {
+      stEl.classList.toggle("on", !!online);
+      stEl.lastElementChild.textContent = online ? agent + " is online \u2014 replies in chat" : agent + " is offline \u2014 leave a message";
+    }
+    function linkify(s) {
+      var out = [], re = /https?:\/\/[^\s<>"]+/g, m, last = 0;
+      while ((m = re.exec(s))) {
+        if (m.index > last) out.push(document.createTextNode(s.slice(last, m.index)));
+        out.push(h("a", { href: m[0], target: "_blank", rel: "noopener", text: m[0] }));
+        last = m.index + m[0].length;
+      }
+      if (last < s.length) out.push(document.createTextNode(s.slice(last)));
+      return out;
+    }
+    function paintMsgs(c) {
+      var sig = c.id + ":" + c.messages.length + ":" + c.status;
+      if (sig === msgsSig && $("#helpMsgs")) return;
+      msgsSig = sig;
+      var prev = $("#helpMsg") ? $("#helpMsg").value : "", hadFocus = document.activeElement && document.activeElement.id === "helpMsg";
+      var old = $("#helpMsgs"), wasBottom = old ? old.scrollTop + old.clientHeight >= old.scrollHeight - 40 : true;
+      body.textContent = "";
+      body.appendChild(h("p", { class: "help-intro", text: c.status === "closed" ? "This chat is closed. Send a message to open it again." : "This is a private chat with " + (c.agent || agent) + "." }));
+      var box = h("div", { class: "help-msgs", id: "helpMsgs" });
+      (c.messages || []).forEach(function (m) {
+        var mine = m.sender === "customer";
+        var el = h("div", { class: "help-m" + (mine ? " me" : "") }, h("small", { text: (mine ? "You" : (c.agent || agent)) + " \u00b7 " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+        linkify(m.body).forEach(function (n) { el.appendChild(n); });
+        box.appendChild(el);
+      });
+      body.appendChild(box);
+      var inp = h("input", { id: "helpMsg", maxlength: 1000, placeholder: "Type your message\u2026", autocomplete: "off" });
+      inp.value = prev;
+      var send = async function () {
+        var t = inp.value.trim(); if (!t || !S) return;
+        inp.disabled = true;
+        try {
+          var d = await api("/api/support/message", { chatId: S.id, token: S.token, body: t });
+          inp.value = ""; msgsSig = ""; apply(d);
+          var nb = $("#helpMsgs"); if (nb) nb.scrollTop = nb.scrollHeight;
+        } catch (e) { toast(e.message); }
+        inp.disabled = false; inp.focus();
+      };
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
+      body.appendChild(h("div", { class: "help-send" }, inp, h("button", { class: "btn sm", type: "button", text: "Send", onclick: send })));
+      if (hadFocus) inp.focus();
+      if (!old || wasBottom) setTimeout(function () { box.scrollTop = box.scrollHeight; }, 0);
+    }
+    function apply(d) {
+      if (d.chat) chat = d.chat;
+      if (typeof d.online === "boolean") online = d.online;
+      if (d.agent) agent = d.agent;
+      setStatus();
+      if (chat) {
+        if (open && S) { S.read = (chat.messages || []).length; saveS(); }
+        paintMsgs(chat);
+      }
+    }
+    function paintStart(err) {
+      msgsSig = "";
+      body.textContent = "";
+      body.appendChild(h("p", { class: "help-intro", text: online ? "Ask " + agent + " anything about edits, orders or prices. He is online now." : agent + " is offline right now. Leave your question here and he will reply." }));
+      var nm = h("input", { maxlength: 80, autocomplete: "name", placeholder: "Your name (optional)" });
+      var em = h("input", { type: "email", maxlength: 120, autocomplete: "email", placeholder: "Email (optional)" });
+      var ms = h("textarea", { maxlength: 1000, placeholder: "Tell us what you need help with\u2026" });
+      nm.value = (cust && cust.name) || ""; em.value = (cust && cust.email) || "";
+      var errEl = h("div", { class: "help-err", role: "alert", text: err || "" });
+      var btn = h("button", { class: "btn sm", type: "button", text: "Start chat", style: "width:100%" });
+      var start = async function () {
+        var t = ms.value.trim();
+        if (!t) { errEl.textContent = "Please type your message first."; ms.focus(); return; }
+        if (em.value.trim() && !okEmail(em.value.trim())) { errEl.textContent = "That email doesn't look right."; em.focus(); return; }
+        errEl.textContent = ""; btn.disabled = true; btn.textContent = "Starting\u2026";
+        try {
+          var d = await api("/api/support/start", { name: nm.value.trim(), email: em.value.trim(), message: t });
+          S = { id: d.chatId, token: d.token, read: 0 }; saveS();
+          apply(d);
+        } catch (e) { errEl.textContent = e.message; btn.disabled = false; btn.textContent = "Start chat"; }
+      };
+      btn.addEventListener("click", start);
+      body.appendChild(h("label", { class: "help-field" }, h("span", { text: "Name" }), nm));
+      body.appendChild(h("label", { class: "help-field" }, h("span", { text: "Email" }), em));
+      body.appendChild(h("label", { class: "help-field" }, h("span", { text: "How can we help?" }), ms));
+      body.appendChild(errEl);
+      body.appendChild(btn);
+      body.appendChild(h("p", { class: "help-note", text: "We use your email only to follow up on this chat." }));
+    }
+    function refreshChat() {
+      if (!S) {
+        api("/api/support/status").then(function (d) { online = !!d.online; if (d.agent) agent = d.agent; setStatus(); }).catch(function () {});
+        return;
+      }
+      api("/api/support/poll", { chatId: S.id, token: S.token }).then(function (d) {
+        var was = chat && chat.messages ? chat.messages.length : -1;
+        chat = d.chat; online = !!d.online; if (d.agent) agent = d.agent; setStatus();
+        var msgs = chat.messages || [], last = msgs[msgs.length - 1];
+        if (open) {
+          if (was !== msgs.length) msgsSig = "";
+          paintMsgs(chat);
+          if (S.read !== msgs.length) { S.read = msgs.length; saveS(); }
+          unreadEl.classList.remove("on");
+        } else if (last && last.sender !== "customer" && msgs.length > (S.read || 0)) unreadEl.classList.add("on");
+      }).catch(function (e) {
+        if (/chat not found/i.test((e && e.message) || "")) {
+          S = null; chat = null; msgsSig = ""; saveS(); unreadEl.classList.remove("on");
+          if (open) paintStart();
+        }
+      });
+    }
+    function setOpen(v) {
+      open = v;
+      wrap.classList.toggle("on", v);
+      fab.setAttribute("aria-expanded", v ? "true" : "false");
+      panel.setAttribute("aria-hidden", v ? "false" : "true");
+      if (v) {
+        unreadEl.classList.remove("on");
+        if (S) {
+          if (chat) { msgsSig = ""; paintMsgs(chat); }
+          else { body.textContent = ""; body.appendChild(h("p", { class: "help-intro", text: "Loading your chat\u2026" })); }
+          refreshChat();
+        } else { refreshChat(); paintStart(); }
+      }
+      clearInterval(timer);
+      timer = setInterval(refreshChat, v ? 4000 : 20000);
+    }
+    fab.addEventListener("click", function () { setOpen(!open); });
+    closeBtn.addEventListener("click", function () { setOpen(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) setOpen(false); });
+    api("/api/support/status").then(function (d) { online = !!d.online; if (d.agent) agent = d.agent; setStatus(); }).catch(function () {});
+    if (S) { refreshChat(); timer = setInterval(refreshChat, 20000); }
+  })();
+
   loadStore();
 })();

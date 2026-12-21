@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <title>MotionLab | Minecraft Server Marketing</title>
-<link rel="stylesheet" href="css/styles.css?v=13">
+<link rel="stylesheet" href="css/styles.css?v=14">
 <link rel="stylesheet" href="css/responsive-fix.css?v=1">
 <script>
 (function(){var d=document.documentElement;d.className="";try{var t=localStorage.getItem("ml_theme");d.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}})();
@@ -230,8 +230,24 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<!-- HELP CHAT (admin: Chaze) -->
+<div class="help-wrap" id="helpWrap">
+  <section class="help-panel" id="helpPanel" role="dialog" aria-label="MotionLab help chat" aria-hidden="true">
+    <div class="help-head">
+      <span class="help-ava"><img src="assets/logo-icon.png" alt="" width="36" height="36"></span>
+      <div class="help-who"><b>MotionLab Help</b><span class="help-st" id="helpStatus"><i></i><span>Checking\u2026</span></span></div>
+      <button class="help-x" id="helpClose" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="help-body" id="helpBody"></div>
+  </section>
+  <button class="help-fab" id="helpFab" type="button" aria-label="Chat with MotionLab support" aria-expanded="false">
+    <img src="assets/logo-icon.png" alt="" width="60" height="60">
+    <i class="help-unread" id="helpUnread" aria-hidden="true"></i>
+  </button>
+</div>
+
 <script src="js/reviews.js"></script>
 <script src="js/winter.js?v=1"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/app.js?v=11"></script>
 </body>
 </html>
