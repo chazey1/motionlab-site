@@ -365,7 +365,7 @@ footer small{color:var(--mute);font:700 11px var(--mono);letter-spacing:.06em}
 .btn{position:relative;overflow:hidden;isolation:isolate}
 .btn[href*="discord"]::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:shine 4.2s ease-in-out infinite;z-index:-1}
 @keyframes shine{0%,55%{left:-80%}100%{left:140%}}
-.hero .actions .btn:first-child{animation:rise .8s cubic-bezier(.2,.8,.2,1) 1.05s backwards,throb 3s ease-in-out 2.2s infinite}
+.hero .actions .btn:first-child{animation:throb 3s ease-in-out 2.2s infinite}
 @keyframes throb{50%{box-shadow:0 5px 0 var(--btn-sh),0 0 0 8px rgba(225,29,46,.22)}}
 
 /* reveal variants (staggered via --d) */

@@ -76,7 +76,7 @@
     root.style.setProperty("--ml-wy", y + "px");
     root.style.setProperty("--ml-wr", rad + "px");
     if (document.startViewTransition) {
-      try { document.startViewTransition(function () { applyTheme(next); }); return; } catch (e) {}
+      try { var vt = document.startViewTransition(function () { applyTheme(next); }); if (vt && vt.finished && vt.finished.catch) vt.finished.catch(function () {}); return; } catch (e) {}
     }
     // Fallback: a circle of the old theme closes over the screen, then the theme swaps.
     var ov = document.createElement("div");
