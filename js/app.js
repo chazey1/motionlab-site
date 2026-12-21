@@ -938,7 +938,7 @@
   (function () {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (window.matchMedia && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    var buttons = $$(".hero .actions .btn, .cta .btn, .rate .btn, .nav > .btn");
+    var buttons = $$(".hero .actions .btn, .cta .btn, .rate .btn");
     if (!buttons.length) return;
     var PAD = 48, STR = 0.26;
     function set(b, x, y) { b.style.setProperty("--mx", x.toFixed(2) + "px"); b.style.setProperty("--my", y.toFixed(2) + "px"); }

@@ -283,6 +283,10 @@ footer small{color:var(--mute);font:700 11px var(--mono);letter-spacing:.06em}
 .ok{text-align:center;padding:20px 4px}
 .ok .big{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--red);border:3px solid var(--btn-bd);display:grid;place-items:center;box-shadow:0 6px 0 var(--btn-bd)}
 .ok .big svg{width:42px;height:42px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ok .big{animation:okPop .45s cubic-bezier(.2,1.4,.4,1) both}
+.ok .big svg path{stroke-dasharray:22;stroke-dashoffset:22;animation:tickDraw .5s cubic-bezier(.3,.7,.3,1) .3s forwards}
+@keyframes okPop{from{transform:scale(.35);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
 .ok h3{font-size:32px;font-weight:800;margin-bottom:8px}
 .ok .id{display:inline-block;font:700 18px var(--mono);background:var(--surface);border:2.5px dashed var(--red);border-radius:12px;padding:10px 16px;margin:14px 0;user-select:all}
 .dialog{position:fixed;z-index:95;left:50%;top:50%;width:min(720px,100% - 24px);max-height:calc(100svh - 24px);overflow:auto;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:all .25s}
