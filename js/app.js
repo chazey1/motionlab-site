@@ -781,7 +781,7 @@
     function saveS() { try { if (S) store.set(KEY, S); else localStorage.removeItem(KEY); } catch (e) {} }
     function setStatus() {
       stEl.classList.toggle("on", !!online);
-      stEl.lastElementChild.textContent = online ? agent + " is online \u2014 replies in chat" : agent + " is offline \u2014 leave a message";
+      stEl.lastElementChild.textContent = online ? agent + " is online" : agent + " is offline";
     }
     function linkify(s) {
       var out = [], re = /https?:\/\/[^\s<>"]+/g, m, last = 0;
