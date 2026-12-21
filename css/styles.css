@@ -662,3 +662,17 @@ html.winter .hero .shade{background:radial-gradient(ellipse at center,rgba(13,7,
 .help-note{font-size:12px;color:var(--mute);margin:0}
 @media(max-width:520px){.help-wrap{left:12px;bottom:12px}.help-fab{width:54px;height:54px}.help-panel{width:calc(100vw - 24px);max-height:calc(100svh - 96px)}}
 @media(prefers-reduced-motion:reduce){.help-fab,.help-panel{transition:none}}
+
+/* ---------- magnetic buttons ---------- */
+.mag{transform:translate3d(var(--mx,0px),var(--my,0px),0);transition:transform .32s cubic-bezier(.2,.9,.3,1.25),box-shadow .12s,background .15s;will-change:transform}
+.mag.mag-on{transition:transform .07s linear,box-shadow .12s,background .15s}
+.mag:hover{transform:translate3d(var(--mx,0px),calc(var(--my,0px) - 2px),0)}
+.mag:active{transform:translate3d(var(--mx,0px),calc(var(--my,0px) + 4px),0)}
+
+/* ---------- theme wipe ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:9999;animation:ml-wipe .55s cubic-bezier(.4,0,.2,1) both}
+@keyframes ml-wipe{from{clip-path:circle(0 at var(--ml-wx,50%) var(--ml-wy,50%))}to{clip-path:circle(var(--ml-wr,150vmax) at var(--ml-wx,50%) var(--ml-wy,50%))}}
+.ml-wipe{position:fixed;inset:0;z-index:99999;pointer-events:none;background:var(--ml-wipe-bg,#0d0708);animation:ml-wipe .55s cubic-bezier(.4,0,.2,1) both}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}.ml-wipe{display:none}}

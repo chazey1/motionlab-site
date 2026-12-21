@@ -63,9 +63,33 @@
 
   /* ---------- theme, menu, reveal, active link ---------- */
   var root = document.documentElement;
+  function applyTheme(next) { root.setAttribute("data-theme", next); try { localStorage.setItem("ml_theme", next); } catch (e) {} }
   $("#theme").addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-    root.setAttribute("data-theme", next); try { localStorage.setItem("ml_theme", next); } catch (e) {}
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { applyTheme(next); return; }
+    var r = this.getBoundingClientRect();
+    var x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var w = window.innerWidth || root.clientWidth, h = window.innerHeight || root.clientHeight;
+    var rx = Math.max(x, w - x), ry = Math.max(y, h - y);
+    var rad = Math.ceil(Math.sqrt(rx * rx + ry * ry)) + 2;
+    root.style.setProperty("--ml-wx", x + "px");
+    root.style.setProperty("--ml-wy", y + "px");
+    root.style.setProperty("--ml-wr", rad + "px");
+    if (document.startViewTransition) {
+      try { document.startViewTransition(function () { applyTheme(next); }); return; } catch (e) {}
+    }
+    // Fallback: a circle of the old theme closes over the screen, then the theme swaps.
+    var ov = document.createElement("div");
+    ov.className = "ml-wipe";
+    ov.style.setProperty("--ml-wx", x + "px");
+    ov.style.setProperty("--ml-wy", y + "px");
+    ov.style.setProperty("--ml-wr", rad + "px");
+    ov.style.setProperty("--ml-wipe-bg", getComputedStyle(root).getPropertyValue("--bg").trim() || "#0d0708");
+    ov.style.animationDirection = "reverse";
+    document.body.appendChild(ov);
+    var done = false, fin = function () { if (done) return; done = true; applyTheme(next); try { ov.remove(); } catch (e) {} };
+    ov.addEventListener("animationend", fin);
+    setTimeout(fin, 700);
   });
   $("#burger").addEventListener("click", function () {
     var on = document.body.classList.toggle("menu"); this.setAttribute("aria-expanded", on);
@@ -908,6 +932,35 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) setOpen(false); });
     api("/api/support/status").then(function (d) { online = !!d.online; if (d.agent) agent = d.agent; setStatus(); }).catch(function () {});
     if (S) { refreshChat(); timer = setInterval(refreshChat, 20000); }
+  })();
+
+  /* ---------- magnetic buttons ---------- */
+  (function () {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var buttons = $$(".hero .actions .btn, .cta .btn, .rate .btn, .nav > .btn");
+    if (!buttons.length) return;
+    var PAD = 48, STR = 0.26;
+    function set(b, x, y) { b.style.setProperty("--mx", x.toFixed(2) + "px"); b.style.setProperty("--my", y.toFixed(2) + "px"); }
+    buttons.forEach(function (b) {
+      b.classList.add("mag");
+      b.addEventListener("pointerleave", function () { b.classList.remove("mag-on"); set(b, 0, 0); });
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      buttons.forEach(function (b) {
+        var r = b.getBoundingClientRect();
+        var ox = parseFloat(b.style.getPropertyValue("--mx")) || 0, oy = parseFloat(b.style.getPropertyValue("--my")) || 0;
+        var cx = r.left + r.width / 2 - ox, cy = r.top + r.height / 2 - oy;
+        var dx = e.clientX - cx, dy = e.clientY - cy;
+        if (Math.abs(dx) < r.width / 2 + PAD && Math.abs(dy) < r.height / 2 + PAD) {
+          b.classList.add("mag-on");
+          set(b, Math.max(-14, Math.min(14, dx * STR)), Math.max(-10, Math.min(10, dy * STR)));
+        } else if (b.classList.contains("mag-on")) {
+          b.classList.remove("mag-on"); set(b, 0, 0);
+        }
+      });
+    });
   })();
 
   loadStore();
