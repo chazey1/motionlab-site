@@ -894,7 +894,7 @@
         api("/api/support/status").then(function (d) { online = !!d.online; if (d.agent) agent = d.agent; setStatus(); }).catch(function () {});
         return;
       }
-      api("/api/support/poll", { chatId: S.id, token: S.token }).then(function (d) {
+      api("/api/support/poll", { chatId: S.id, token: S.token, open: open }).then(function (d) {
         var was = chat && chat.messages ? chat.messages.length : -1;
         chat = d.chat; online = !!d.online; if (d.agent) agent = d.agent; setStatus();
         var msgs = chat.messages || [], last = msgs[msgs.length - 1];
