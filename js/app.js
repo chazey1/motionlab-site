@@ -725,7 +725,8 @@
     if (!(o.messages || []).length) box.appendChild(h("div", { class: "msg system", text: "No messages yet." }));
     chat.appendChild(box);
     if (first || wasBottom) box.scrollTop = box.scrollHeight;
-    if (o.payStatus === "paid") {
+    if (o.payStatus === "paid" && o.status === "delivered") chat.appendChild(h("p", { class: "fine", text: "This order is delivered, so the chat is closed." }));
+    else if (o.payStatus === "paid") {
       var inp = h("input", { id: "tMsg", maxlength: 1000, placeholder: "Message your editor…", autocomplete: "off" }); inp.value = prev;
       var send = async function () {
         var t = inp.value.trim(); if (!t || !creds) return;
