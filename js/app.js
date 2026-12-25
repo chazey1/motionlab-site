@@ -718,7 +718,9 @@
     var box = h("div", { class: "chat", id: "chatBox" });
     (o.messages || []).forEach(function (m) {
       var who = m.sender === "customer" ? "You" : m.sender === "system" ? "MotionLab" : m.sender === "admin" ? "MotionLab team" : "Editor";
-      var el = h("div", { class: "msg " + (m.sender === "customer" ? "me" : m.sender === "system" ? "system" : "") }, h("small", { text: who + " · " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+      var sm = h("small", {}, who + " · " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+      if (m.sender === "customer") sm.appendChild(h("span", { class: "tk" + (m.read_at ? " rd" : ""), title: m.read_at ? "Read by the team" : "Sent", text: m.read_at ? " ✓✓" : " ✓" }));
+      var el = h("div", { class: "msg " + (m.sender === "customer" ? "me" : m.sender === "system" ? "system" : "") }, sm);
       linkText(m.body).forEach(function (n) { el.appendChild(n); });
       box.appendChild(el);
     });
@@ -819,7 +821,7 @@
       return out;
     }
     function paintMsgs(c) {
-      var sig = c.id + ":" + c.messages.length + ":" + c.status;
+      var sig = c.id + ":" + c.messages.length + ":" + c.status + ":" + (c.messages || []).map(function (m) { return m.read_at ? "1" : "0"; }).join("");
       if (sig === msgsSig && $("#helpMsgs")) return;
       msgsSig = sig;
       var prev = $("#helpMsg") ? $("#helpMsg").value : "", hadFocus = document.activeElement && document.activeElement.id === "helpMsg";
@@ -829,7 +831,9 @@
       var box = h("div", { class: "help-msgs", id: "helpMsgs" });
       (c.messages || []).forEach(function (m) {
         var mine = m.sender === "customer";
-        var el = h("div", { class: "help-m" + (mine ? " me" : "") }, h("small", { text: (mine ? "You" : (c.agent || agent)) + " \u00b7 " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }));
+        var sm = h("small", {}, (mine ? "You" : (c.agent || agent)) + " \u00b7 " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+        if (mine) sm.appendChild(h("span", { class: "tk" + (m.read_at ? " rd" : ""), title: m.read_at ? "Read by " + (c.agent || agent) : "Sent", text: m.read_at ? " ✓✓" : " ✓" }));
+        var el = h("div", { class: "help-m" + (mine ? " me" : "") }, sm);
         linkify(m.body).forEach(function (n) { el.appendChild(n); });
         box.appendChild(el);
       });

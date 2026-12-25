@@ -306,6 +306,7 @@ footer small{color:var(--mute);font:700 11px var(--mono);letter-spacing:.06em}
 .msg a{color:var(--red-hi);text-decoration:underline;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:rgba(225,29,46,.18);border-color:var(--red)}
 .msg.system{align-self:center;max-width:95%;border-style:dashed;color:var(--mute)}
+.tk{font-weight:700;color:var(--mute);letter-spacing:0}.tk.rd{color:var(--red-hi)}:root[data-theme="light"] .msg .tk.rd{color:var(--red)}
 .sendrow{display:flex;gap:10px}
 .sendrow input{flex:1;background:var(--bg);border:2.5px solid var(--bd);border-radius:12px;padding:11px 14px;min-width:0}
 .sec{border-top:2px dashed var(--bd);margin-top:20px;padding-top:18px}
@@ -656,7 +657,7 @@ html.winter .hero .shade{background:radial-gradient(ellipse at center,rgba(13,7,
 .help-m{max-width:85%;padding:9px 12px;border:2px solid var(--bd);border-radius:13px;background:var(--surface);font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
 .help-m small{display:block;font:700 10px var(--mono);letter-spacing:.04em;color:var(--mute);margin-bottom:3px;text-transform:uppercase}
 .help-m.me{align-self:flex-end;background:var(--red);color:#fff;border-color:var(--btn-bd)}
-.help-m.me small{color:rgba(255,255,255,.8)}
+.help-m.me small{color:rgba(255,255,255,.8)}.help-m.me .tk{color:rgba(255,255,255,.7)}.help-m.me .tk.rd{color:#fff}
 .help-m a{text-decoration:underline;color:var(--red-hi)}
 .help-m.me a{color:#fff}
 .help-send{display:flex;gap:8px;align-items:center}
