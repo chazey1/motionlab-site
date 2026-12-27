@@ -240,7 +240,7 @@
   function rate() { var t = Number(config.taxRate); if (!isFinite(t) || t < 0) t = 0.15; return t > 1 ? t / 100 : t; }
   function prod(sku) { for (var i = 0; i < catalog.length; i++) if (catalog[i].sku === sku) return catalog[i]; return null; }
   var BULK = {
-    t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 130]] },
+    t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 125]] },
     t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]] },
     t3: { base: 10, voRate: 0, bundles: [] }
   };
@@ -378,7 +378,7 @@
         h("strong", { text: "Bulk pricing" }),
         h("small", { text: "Auto-applies at 10, 20 and 30 shorts." })),
       h("div", { class: "bp-plans" },
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
+        h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $125" })),
         h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" })))));
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
@@ -388,7 +388,7 @@
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
       if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts (separate)" }));
       var dealLines = [];
-      if (p.sku === "t1") dealLines.push("Bulk: 10 for $45 · 20 for $85 · 30 for $130");
+      if (p.sku === "t1") dealLines.push("Bulk: 10 for $45 · 20 for $85 · 30 for $125");
       else if (p.sku === "t2") dealLines.push("Bulk: 10 for $65 · 20 for $125 · 30 for $185");
       var dealBox = dealLines.length ? h.apply(null, ["div", { style: "margin-top:4px;display:grid;gap:2px" }].concat(dealLines.map(function (t) { return h("small", { text: t, style: "font-size:12px;color:var(--mute);font-weight:500" }); }))) : null;
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
