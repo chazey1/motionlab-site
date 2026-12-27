@@ -239,13 +239,10 @@
 
   function rate() { var t = Number(config.taxRate); if (!isFinite(t) || t < 0) t = 0.15; return t > 1 ? t / 100 : t; }
   function prod(sku) { for (var i = 0; i < catalog.length; i++) if (catalog[i].sku === sku) return catalog[i]; return null; }
-  var SALE_START = Date.parse("2026-12-17T00:00:00+05:30"), SALE_END = Date.parse("2026-12-28T00:00:00+05:30");
-  var WINTER_BUNDLES = { t1: [[10, 40], [20, 80], [30, 125], [40, 190], [60, 250]], t2: [[10, 60], [20, 120], [30, 180], [40, 245]], t3: [[10, 90], [20, 190], [30, 270], [40, 355]] };
-  function saleOn() { var t = Date.now(); return t >= SALE_START && t < SALE_END; }
   var BULK = {
-    t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 130]], sale: WINTER_BUNDLES.t1 },
-    t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]], sale: WINTER_BUNDLES.t2 },
-    t3: { base: 10, voRate: 0, bundles: [], sale: WINTER_BUNDLES.t3 }
+    t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 130]] },
+    t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]] },
+    t3: { base: 10, voRate: 0, bundles: [] }
   };
   function bundlePrice(bundles, base, qty) {
     var dp = [0];
@@ -259,16 +256,10 @@
     }
     return dp[qty];
   }
-  // Bulk pricing: its own discount, separate from the Winter Sale.
+  // Bulk pricing: auto-applies at 10, 20 and 30 shorts.
   function bulkShortsPrice(sku, qty) {
     var b = BULK[sku]; if (!b || !b.bundles.length || qty < 10) return null;
     return bundlePrice(b.bundles, b.base, qty);
-  }
-  // Winter Sale pricing: auto-applied, separate from bulk. No coupon code needed.
-  function winterShortsPrice(sku, qty) {
-    var b = BULK[sku]; if (!b || !b.sale.length || qty < 10 || !saleOn()) return null;
-    for (var i = 0; i < b.sale.length; i++) if (b.sale[i][0] === qty) return b.sale[i][1];
-    return bundlePrice(b.sale, b.base, qty);
   }
   var coupon = store.get("ml_coupon", null);
   if (!coupon || typeof coupon !== "object" || !coupon.code) coupon = null;
@@ -281,14 +272,13 @@
   }
   function saveCart() { store.set("ml_cart_v1", cart); }
   function lines() {
-    var out = [], subtotal = 0, bulkDiscount = 0, winterDiscount = 0;
+    var out = [], subtotal = 0, bulkDiscount = 0;
     cart.forEach(function (c) {
       var p = prod(c.sku); if (!p) return;
       var vo = !!(c.vo && p.vo > 0), qty = Math.max(1, Math.min(p.max || 100, Math.floor(c.qty) || 1));
       var baseUnit = r2(p.price + (vo ? p.vo : 0));
-      var wp = winterShortsPrice(p.sku, qty);
-      var bp = wp == null ? bulkShortsPrice(p.sku, qty) : null;
-      var deal = wp != null ? wp : bp, kind = wp != null ? "winter" : bp != null ? "bulk" : "";
+      var bp = bulkShortsPrice(p.sku, qty);
+      var deal = bp;
       var unit, line, isBulk = false, saving = 0;
       if (deal != null) {
         isBulk = true;
@@ -302,15 +292,15 @@
         line = r2(unit * qty);
       }
       subtotal += line;
-      if (kind === "winter") winterDiscount += saving; else if (kind === "bulk") bulkDiscount += saving;
-      out.push({ c: c, p: p, vo: vo, unit: unit, qty: qty, line: line, bulk: isBulk, kind: kind, saving: saving });
+      if (bp != null) bulkDiscount += saving;
+      out.push({ c: c, p: p, vo: vo, unit: unit, qty: qty, line: line, bulk: isBulk, saving: saving });
     });
-    subtotal = r2(subtotal); bulkDiscount = r2(bulkDiscount); winterDiscount = r2(winterDiscount);
-    var discount = r2(bulkDiscount + winterDiscount);
+    subtotal = r2(subtotal); bulkDiscount = r2(bulkDiscount);
+    var discount = bulkDiscount;
     var cpDiscount = couponDiscount(subtotal);
     var taxable = r2(subtotal - cpDiscount);
     var tax = r2(taxable * rate());
-    return { rows: out, subtotal: subtotal, tax: tax, total: r2(taxable + tax), discount: discount, bulkDiscount: bulkDiscount, winterDiscount: winterDiscount, coupon: couponUsable() ? coupon : null, couponDiscount: cpDiscount };
+    return { rows: out, subtotal: subtotal, tax: tax, total: r2(taxable + tax), discount: discount, bulkDiscount: bulkDiscount, coupon: couponUsable() ? coupon : null, couponDiscount: cpDiscount };
   }
   function syncCart() {
     var L = lines(); // drop items that no longer exist, clamp quantities
@@ -356,7 +346,6 @@
     $("#notice").textContent = "";
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "Store is closed. Check back soon or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Checkout is being set up. Order on Discord." }));
-    var sale = saleOn();
     function promoBox(promo) {
       var svgNS = "http://www.w3.org/2000/svg";
       var bsv = document.createElementNS(svgNS, "svg");
@@ -383,20 +372,11 @@
       if (window.ResizeObserver) new ResizeObserver(sizePromoBorder).observe(promo);
       else window.addEventListener("resize", sizePromoBorder);
     }
-    if (sale) promoBox(h("div", { class: "bulk-promo winter-promo", role: "note", "aria-label": "Winter Sale" },
-      h("span", { class: "bp-tag", text: "❄ Winter Sale" }),
-      h("div", { class: "bp-head" },
-        h("strong", { text: "Winter Sale: lowest prices on 10+ shorts" }),
-        h("small", { text: "Applied automatically at 10+ shorts. No coupon code needed. Separate from bulk pricing. Ends 28 Dec, 12 AM IST." })),
-      h("div", { class: "bp-plans" },
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $40 · 20: $80 · 30: $125 · 40: $190 · 60: $250" })),
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $60 · 20: $120 · 30: $180 · 40: $245" })),
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier Three" }), h("span", { text: "10: $90 · 20: $190 · 30: $270 · 40: $355" })))));
     promoBox(h("div", { class: "bulk-promo bulk-promo-sep", role: "note", "aria-label": "Bulk discount" },
       h("span", { class: "bp-tag", text: "Bulk discount" }),
       h("div", { class: "bp-head" },
-        h("strong", { text: "Bulk pricing (separate offer)" }),
-        h("small", { text: sale ? "Separate from the Winter Sale. Applies at 10, 20 and 30 shorts when the Winter Sale is not active." : "Auto-applies at 10, 20 and 30 shorts." })),
+        h("strong", { text: "Bulk pricing" }),
+        h("small", { text: "Auto-applies at 10, 20 and 30 shorts." })),
       h("div", { class: "bp-plans" },
         h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $130" })),
         h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" })))));
@@ -406,10 +386,8 @@
       var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
-      if (sale && WINTER_BUNDLES[p.sku]) pts.appendChild(h("li", { text: "Winter Sale price applies automatically at 10+ shorts" }));
       if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts (separate)" }));
       var dealLines = [];
-      if (sale && WINTER_BUNDLES[p.sku]) dealLines.push("Winter Sale (auto, no code): " + WINTER_BUNDLES[p.sku].map(function (b) { return b[0] + " for $" + b[1]; }).join(" · "));
       if (p.sku === "t1") dealLines.push("Bulk: 10 for $45 · 20 for $85 · 30 for $130");
       else if (p.sku === "t2") dealLines.push("Bulk: 10 for $65 · 20 for $125 · 30 for $185");
       var dealBox = dealLines.length ? h.apply(null, ["div", { style: "margin-top:4px;display:grid;gap:2px" }].concat(dealLines.map(function (t) { return h("small", { text: t, style: "font-size:12px;color:var(--mute);font-weight:500" }); }))) : null;
@@ -477,7 +455,6 @@
   function totalsBlock(L) {
     var els = [];
     els.push(h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: usd(L.subtotal) })));
-    if (L.winterDiscount && L.winterDiscount > 0) els.push(h("div", {}, h("span", { text: "Winter Sale savings" }), h("span", { text: "-" + usd(L.winterDiscount) })));
     if (L.bulkDiscount && L.bulkDiscount > 0) els.push(h("div", {}, h("span", { text: "Bulk discount" }), h("span", { text: "-" + usd(L.bulkDiscount) })));
     if (L.coupon && L.couponDiscount > 0) els.push(h("div", {}, h("span", { text: "Coupon (" + L.coupon.code + ")" }), h("span", { text: "-" + usd(L.couponDiscount) })));
     els.push(h("div", {}, h("span", { text: "Tax (" + Math.round(rate() * 1000) / 10 + "%)" }), h("span", { text: usd(L.tax) })));
@@ -523,7 +500,7 @@
       var sumsWrap = h("div");
       L.rows.forEach(function (r) {
         var isLong = r.p.cat === "long";
-        var smallText = isLong ? (r.qty + " min × " + usd(r.unit)) : (usd(r.unit) + " × " + r.qty + (r.bulk ? (r.kind === "winter" ? " · winter sale price" : " · bulk price") : ""));
+        var smallText = isLong ? (r.qty + " min × " + usd(r.unit)) : (usd(r.unit) + " × " + r.qty + (r.bulk ? " · bulk price" : ""));
         var small = h("small", { text: smallText });
         var tot = h("div", { class: "tot", text: usd(r.line) });
         var q = isLong ? rangeCtl(r.qty, 1, maxMinutes(r.p), function (v) {

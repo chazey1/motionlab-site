@@ -577,13 +577,7 @@ html,body{max-width:100%}
   #services .grid4{grid-template-columns:1fr}
 }
 
-/* winter sale promo + coupon */
-.winter-promo .bp-head{flex:1 1 260px}
-.winter-promo .bp-plans{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-.winter-promo .bp-tier{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 8px;width:100%}
-.winter-promo .bp-tier span{font-weight:500;overflow-wrap:anywhere;min-width:0}
-@media(max-width:900px){.winter-promo .bp-plans{grid-template-columns:1fr}}
-@media(max-width:640px){.winter-promo .bp-tier{justify-content:flex-start}}
+/* coupon */
 .coupon-box{margin-bottom:14px}
 .coupon-row{display:flex;gap:8px;align-items:stretch}
 .coupon-row input{flex:1;min-width:0;background:var(--bg);border:2.5px solid var(--bd);border-radius:12px;padding:10px 12px;outline:none;font:700 13px var(--mono);letter-spacing:.04em;text-transform:uppercase}
@@ -594,36 +588,6 @@ html,body{max-width:100%}
 .coupon-applied .rm{background:none;border:0;color:var(--mute);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .coupon-applied .rm:hover{color:var(--red-hi)}
 .coupon-msg{font-size:12px;color:var(--mute);margin-top:6px}
-
-/* winter theme (17-27 Dec) */
-html.winter{--snow:rgba(255,255,255,.9);--frost:rgba(150,205,255,.16);--ice:#9bd4ff}
-:root[data-theme="light"].winter{--snow:rgba(70,130,200,.45);--frost:rgba(120,180,255,.2);--ice:#2f7fb8}
-html.winter body{background-image:radial-gradient(ellipse at 50% 0,var(--frost),transparent 52%),radial-gradient(ellipse at 50% 100%,var(--frost),transparent 45%);background-attachment:fixed;background-repeat:no-repeat}
-.winter-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;contain:strict}
-.winter-snow i{position:absolute;top:-12vh;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--snow);opacity:var(--o);box-shadow:0 0 6px rgba(180,225,255,.65);animation:snowFall var(--d) linear var(--dl) infinite;will-change:transform}
-@keyframes snowFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}100%{transform:translate3d(var(--dx),112vh,0) rotate(360deg)}}
-.winter-deal{display:flex;width:fit-content;align-items:stretch;max-width:100%;margin:0 auto 16px;border:2.5px solid var(--btn-bd);border-radius:14px;overflow:hidden;background:#160a0c;color:#fff;text-align:left;text-decoration:none;box-shadow:0 5px 0 var(--btn-bd),0 5px 0 2.5px rgba(0,0,0,.35);transform:rotate(-1.6deg);transition:transform .15s,box-shadow .15s}
-.winter-deal:hover{transform:rotate(0deg) translateY(-2px);box-shadow:0 7px 0 var(--btn-bd),0 7px 0 2.5px rgba(0,0,0,.35)}
-.wd-main{display:flex;align-items:center;gap:8px;padding:10px 16px 10px 13px;background:linear-gradient(160deg,#f2263a,#c1121f 58%,#8f0f1b);font:800 clamp(19px,2vw,24px)/1 var(--display);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;position:relative}
-.wd-main::after{content:"";position:absolute;top:7px;bottom:7px;right:0;border-right:2px dotted rgba(42,5,9,.6)}
-.wd-flake{width:1em;height:1em;flex:none;color:#d6ecff}
-.wd-body{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 15px;position:relative}
-.wd-body::after{content:"";position:absolute;top:7px;bottom:7px;right:0;border-right:2px dotted rgba(255,255,255,.22)}
-.wd-body b{font:700 12px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
-.wd-body span{font:600 10px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#9fc4e4;white-space:nowrap}
-.wd-end{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 14px 8px 13px;background:#0e0607}
-.wd-end em{font:700 9.5px/1 var(--mono);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#8fa9c2}
-.wd-end b{font:800 16px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;color:#e9f5ff}
-html.winter .nav{border-color:color-mix(in srgb,var(--ice) 30%,var(--bd));box-shadow:0 5px 0 var(--sh),0 0 26px rgba(155,212,255,.2)}
-html.winter .winter-promo .bp-border{color:var(--ice)}
-html.winter .winter-promo .bp-tier{background:linear-gradient(135deg,var(--surface),var(--surface2));border-color:color-mix(in srgb,var(--ice) 35%,var(--bd))}
-html.winter .winter-promo .bp-tier em{color:var(--red)}
-html.winter .bulk-promo-sep .bp-tag{background:var(--surface);color:var(--ink);border-color:var(--bd)}
-html.winter .bulk-promo{margin-bottom:16px}
-html.winter .hero .shade{background:radial-gradient(ellipse at center,rgba(13,7,8,.42) 0%,rgba(13,7,8,.62) 75%),linear-gradient(180deg,rgba(25,65,110,.28),rgba(13,7,8,.08) 30%,rgba(13,7,8,.7))}
-@media(max-width:640px){.winter-deal{transform:none;margin-bottom:16px}.wd-main{padding:8px 13px 8px 10px;font-size:17px;gap:6px}.wd-flake{width:16px;height:16px}.wd-body{padding:7px 11px;gap:2px}.wd-body b{font-size:10px}.wd-body span{font-size:8.5px}.wd-end{padding:7px 10px}.wd-end b{font-size:13.5px}.wd-end em{font-size:8px}}
-@media(max-width:400px){.wd-body span{display:none}}
-@media(prefers-reduced-motion:reduce){.winter-snow{display:none}.winter-deal{transform:none;transition:none}}
 
 /* ---------- help chat widget (bottom-left) ---------- */
 .help-wrap{position:fixed;left:18px;bottom:18px;z-index:110;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
