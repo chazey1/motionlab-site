@@ -221,6 +221,19 @@
     box.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
     sync(); setTimeout(sync, 400);
+    // moves one review to the right every EVERY ms; waits while someone is reading, touching or using the arrows
+    var EVERY = 4500, hold = 0, over = false, seen = false, area = box.closest("section") || box;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    function wait(ms) { hold = Date.now() + ms; }
+    new IntersectionObserver(function (es) { var v = es[es.length - 1].isIntersecting; if (v && !seen) wait(EVERY - 1000); seen = v; }, { threshold: .4 }).observe(box);
+    box.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") over = true; });
+    box.addEventListener("pointerleave", function () { over = false; wait(2000); });
+    ["pointerdown", "touchmove", "wheel", "keydown"].forEach(function (e) { area.addEventListener(e, function () { wait(9000); }, { passive: true }); });
+    setInterval(function () {
+      if (!seen || over || document.hidden || Date.now() < hold || document.querySelector(".drawer.on,.lb.on,.dialog.on")) return;
+      var max = box.scrollWidth - box.clientWidth; if (max <= 4) return;
+      box.scrollTo({ left: box.scrollLeft >= max - 4 ? 0 : box.scrollLeft + step(), behavior: "smooth" }); wait(EVERY - 250);
+    }, 250);
   })();
 
   /* ---------- store state ---------- */
