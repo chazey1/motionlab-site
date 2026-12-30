@@ -185,9 +185,9 @@
     });
     g.appendChild(card);
   }
-  function addVideo(g, src, label, wide) {
+  function addVideo(g, src, label, wide, info) {
     // Server name and results come from js/work.js
-    var info = (window.ML_WORK || {})[src.split("/").pop().replace(".mp4", "")] || {}, results = [info.views, info.players].filter(Boolean).join(" · ");
+    info = info || {}; var results = [info.views, info.players].filter(Boolean).join(" · ");
     var tier = label; if (info.server) label = info.server + (results ? ", " + results : "") + " (" + tier + ")";
     var v = h("video", { preload: "metadata", playsinline: "", "aria-label": label });
     v.setAttribute("src", src + "#t=0.1");
@@ -206,10 +206,10 @@
   }
   function loadGroup(g, wide) {
     var prefix = g.dataset.prefix, label = g.dataset.label || "Example", urls = [];
-    for (var i = 1; i <= MAXV; i++) urls.push("videos/" + prefix + i + ".mp4");
+    for (var i = 1; i <= MAXV; i++) { var o = (window.ML_WORK || {})[prefix + i]; urls.push("videos/" + (o && o.file || prefix + i) + ".mp4"); }
     var yt = urls.map(function (u, i) { var w = (window.ML_WORK || {})[prefix + (i + 1)]; return !wide && w && w.yt ? w : null; });
     return Promise.all(urls.map(function (u, i) { return yt[i] ? true : exists(u); })).then(function (ok) {
-      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; if (yt[i]) addShortYT(g, yt[i], label + " " + (i + 1)); else addVideo(g, u, label + " " + (i + 1), wide); } });
+      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; if (yt[i]) addShortYT(g, yt[i], label + " " + (i + 1)); else addVideo(g, u, label + " " + (i + 1), wide, (window.ML_WORK || {})[prefix + (i + 1)]); } });
       return n;
     });
   }
@@ -371,40 +371,23 @@
     $("#notice").textContent = "";
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "Store is closed. Check back soon or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Checkout is being set up. Order on Discord." }));
-    function promoBox(promo) {
-      var svgNS = "http://www.w3.org/2000/svg";
-      var bsv = document.createElementNS(svgNS, "svg");
-      bsv.setAttribute("class", "bp-border");
-      bsv.setAttribute("aria-hidden", "true");
-      var brect = document.createElementNS(svgNS, "rect");
-      brect.setAttribute("x", "1.5");
-      brect.setAttribute("y", "1.5");
-      brect.setAttribute("rx", "14");
-      brect.setAttribute("ry", "14");
-      brect.setAttribute("fill", "none");
-      brect.setAttribute("stroke", "currentColor");
-      brect.setAttribute("stroke-width", "3");
-      brect.setAttribute("stroke-linecap", "round");
-      brect.setAttribute("stroke-dasharray", "0.1 9");
-      bsv.appendChild(brect);
-      function sizePromoBorder() {
-        brect.setAttribute("width", Math.max(0, promo.clientWidth - 3));
-        brect.setAttribute("height", Math.max(0, promo.clientHeight - 3));
-      }
-      promo.insertBefore(bsv, promo.firstChild);
-      $("#notice").appendChild(promo);
-      sizePromoBorder();
-      if (window.ResizeObserver) new ResizeObserver(sizePromoBorder).observe(promo);
-      else window.addEventListener("resize", sizePromoBorder);
+    // Bulk deals: prices come from BULK, savings are worked out against the single price. Tapping a deal adds it to the cart.
+    if (filter === "all" || filter === "short") {
+      var deals = h("div", { class: "bulk card", role: "group", "aria-label": "Bulk pricing" },
+        h("div", { class: "bulk-head" }, h("span", { class: "tag", text: "Bulk discount" }), h("h3", { text: "Buy more, pay less" }), h("p", { text: "Tap a deal to add it to your cart." })));
+      ["t1", "t2"].forEach(function (sku) {
+        var p = prod(sku), b = BULK[sku]; if (!p) return;
+        var row = h("div", { class: "bulk-deals" });
+        b.bundles.forEach(function (d, n) {
+          var save = r2(b.base * d[0] - d[1]), best = n === b.bundles.length - 1;
+          row.appendChild(h("button", { class: "bulk-deal" + (best ? " best" : ""), type: "button", disabled: !open, "aria-label": "Add " + d[0] + " " + p.name + "s for $" + d[1] + ", save $" + save, onclick: function () { addToCart(sku, d[0], false); } },
+            h("span", { class: "bd-n", text: d[0] + " shorts" }), h("b", { text: "$" + d[1] }),
+            h("span", { class: "bd-e", text: usd(d[1] / d[0]) + " each" }), h("span", { class: "bd-s", text: "Save $" + save })));
+        });
+        deals.appendChild(h("div", { class: "bulk-row" }, h("div", { class: "bulk-name" }, h("b", { text: p.name.replace(/ Short$/, "") }), h("small", { text: usd(b.base) + " each normally" })), row));
+      });
+      $("#notice").appendChild(deals);
     }
-    promoBox(h("div", { class: "bulk-promo bulk-promo-sep", role: "note", "aria-label": "Bulk discount" },
-      h("span", { class: "bp-tag", text: "Bulk discount" }),
-      h("div", { class: "bp-head" },
-        h("strong", { text: "Bulk pricing" }),
-        h("small", { text: "Auto-applies at 10, 20 and 30 shorts." })),
-      h("div", { class: "bp-plans" },
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier One" }), h("span", { text: "10: $45 · 20: $85 · 30: $125" })),
-        h("span", { class: "bp-tier" }, h("em", { text: "Tier Two" }), h("span", { text: "10: $65 · 20: $125 · 30: $185" })))));
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
     list.forEach(function (p) {
       var isLong = p.cat === "long";
