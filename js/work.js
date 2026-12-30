@@ -1,6 +1,7 @@
 /* Labels for the example shorts. Key = video file name without .mp4.
    server: shown as the card title. views / players: optional results, shown under it.
    Only add real numbers, e.g. views: "26K+ views", players: "5 to 25+ players".
+   yt: optional YouTube video ID. Plays that short instead of a file in /videos (it wins over a file with the same name).
    A video with no entry here falls back to "Tier 1 example 1" style labels. */
 window.ML_WORK={
   exampletierone1:{server:"MineSuperior"},
@@ -9,7 +10,9 @@ window.ML_WORK={
   exampletierone4:{server:"CreatorPvP"},
   exampletiertwo1:{server:"Celestial Network"},
   exampletiertwo2:{server:"Minevora",views:"26K+ views"},
-  exampletiertwo3:{server:"LeafVanilla"},
+  exampletiertwo3:{server:"LuxSMP",views:"29K+ views",yt:"Z6S4r5j3LlY"},
+  exampletiertwo4:{server:"LuxSMP",views:"28K+ views",yt:"7B9jGR5iitU"},
+  exampletiertwo5:{server:"LuxSMP",views:"27K+ views",yt:"atRlW0sDoCY"},
   exampletierthree1:{server:"AngelzMC"},
   exampletierthree2:{server:"AngelzMC"},
   exampletierthree3:{server:"AngelzMC"},

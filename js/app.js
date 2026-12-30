@@ -164,6 +164,25 @@
   function exists(url) {
     return fetch(url, { method: "HEAD" }).then(function (r) { return r.ok && /video|octet-stream/i.test(r.headers.get("content-type") || ""); }).catch(function () { return false; });
   }
+  // YouTube shorts: show the thumbnail, load the player only when tapped, one playing at a time
+  var stopYT = function () {};
+  function addShortYT(g, info, tier) {
+    var results = [info.views, info.players].filter(Boolean).join(" · "), title = info.server || tier, label = title + (results ? ", " + results : "") + " (" + tier + ")";
+    var base = "https://i.ytimg.com/vi/" + info.yt + "/", img = h("img", { class: "ytthumb", alt: "", loading: "lazy", decoding: "async" });
+    img.addEventListener("error", function () { if (img.src.indexOf("hqdefault") < 0) img.src = base + "hqdefault.jpg"; });
+    img.src = base + "oardefault.jpg";
+    var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
+    play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
+    var frame = h("div", { class: "vframe" }, img, play);
+    var card = h("div", { class: "card vcard" }, h("div", { class: "vtag" }, h("span", { text: title }), results ? h("small", { text: results }) : null), frame);
+    play.addEventListener("click", function () {
+      allVideos.forEach(function (o) { o.pause(); }); stopYT();
+      var f = h("iframe", { class: "ytplay", title: label, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin", src: "https://www.youtube-nocookie.com/embed/" + info.yt + "?autoplay=1&playsinline=1&rel=0" });
+      frame.appendChild(f); card.classList.add("playing");
+      stopYT = function () { f.remove(); card.classList.remove("playing"); stopYT = function () {}; };
+    });
+    g.appendChild(card);
+  }
   function addVideo(g, src, label, wide) {
     // Server name and results come from js/work.js
     var info = (window.ML_WORK || {})[src.split("/").pop().replace(".mp4", "")] || {}, results = [info.views, info.players].filter(Boolean).join(" · ");
@@ -175,7 +194,7 @@
     var frame = h("div", { class: "vframe" }, v, play);
     var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, wide ? null : h("div", { class: "vtag" }, h("span", { text: info.server || tier }), results ? h("small", { text: results }) : null), frame);
     play.addEventListener("click", function () {
-      allVideos.forEach(function (o) { if (o !== v) o.pause(); });
+      allVideos.forEach(function (o) { if (o !== v) o.pause(); }); stopYT();
       v.controls = true; v.play().catch(function () {});
     });
     v.addEventListener("play", function () { card.classList.add("playing"); });
@@ -186,8 +205,9 @@
   function loadGroup(g, wide) {
     var prefix = g.dataset.prefix, label = g.dataset.label || "Example", urls = [];
     for (var i = 1; i <= MAXV; i++) urls.push("videos/" + prefix + i + ".mp4");
-    return Promise.all(urls.map(exists)).then(function (ok) {
-      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; addVideo(g, u, label + " " + (i + 1), wide); } });
+    var yt = urls.map(function (u, i) { var w = (window.ML_WORK || {})[prefix + (i + 1)]; return !wide && w && w.yt ? w : null; });
+    return Promise.all(urls.map(function (u, i) { return yt[i] ? true : exists(u); })).then(function (ok) {
+      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; if (yt[i]) addShortYT(g, yt[i], label + " " + (i + 1)); else addVideo(g, u, label + " " + (i + 1), wide); } });
       return n;
     });
   }
