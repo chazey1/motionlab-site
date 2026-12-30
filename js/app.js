@@ -139,6 +139,8 @@
     function tile(n, dup) {
       var i = 0, img = h("img", { alt: dup ? "" : "Client " + n, decoding: "async", draggable: "false" });
       var t = h("div", { class: "logo-tile", "aria-hidden": dup ? "true" : null }, img);
+      // Wide and tall logos get the same visual area, so none looks tiny next to the others
+      img.addEventListener("load", function () { var r = img.naturalWidth / img.naturalHeight; if (r) img.style.height = Math.min(100, Math.sqrt(38 / r) * 21.5) + "%"; });
       img.addEventListener("error", function () { i++; if (i < EXT.length) img.src = "logos/clientlogo" + n + "." + EXT[i]; else t.style.display = "none"; });
       img.src = "logos/clientlogo" + n + "." + EXT[0];
       return t;

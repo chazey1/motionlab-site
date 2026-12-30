@@ -93,18 +93,19 @@ section{padding:clamp(64px,8vw,96px) 0;position:relative;overflow-x:clip}
 .hero .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#e8cfcb}
 .hero .chips span{border:2px dashed rgba(255,255,255,.35);padding:8px 12px;border-radius:99px;background:rgba(13,7,8,.35)}
 @keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
-.film{position:absolute;left:0;right:0;bottom:0;height:46px;background:#0d0708 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='46'%3E%3Crect x='10' y='8' width='14' height='9' rx='2.5' fill='%23f1e0dc' opacity='.9'/%3E%3Crect x='10' y='29' width='14' height='9' rx='2.5' fill='%23f1e0dc' opacity='.9'/%3E%3C/svg%3E") repeat-x;border-top:3px solid #000;z-index:3}
-.film::after{content:"";position:absolute;inset:0;animation:reel 22s linear infinite;background:inherit}
-@keyframes reel{to{background-position:-340px 0}}
 
 /* ---------- marquee + stats ---------- */
-.trust{background:var(--red);border-block:3px solid var(--btn-bd);padding:34px 0 30px;overflow:hidden;position:relative}
-.trust .lab{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2}
-.trust .lab .tag{background:var(--bg);color:var(--ink);border-color:var(--btn-bd);box-shadow:3px 3px 0 var(--btn-bd)}
-.track{display:flex;gap:16px;width:max-content;margin-top:22px;animation:slide 34s linear infinite}
+/* film strip: 34px per hole, and every frame is a multiple of 34px so the loop has no visible seam */
+.trust{position:relative;z-index:3;background:#0d0708;border-block:4px solid var(--red)}
+.trust .lab{position:absolute;top:0;left:50%;transform:translate(-50%,calc(-100% + 5px));z-index:2;white-space:nowrap}
+.trust .strip{overflow:hidden}
+.track{display:flex;width:max-content;padding:32px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='24'%3E%3Crect x='10' y='7' width='14' height='10' rx='3' fill='%23fff3ee' opacity='.88'/%3E%3C/svg%3E") 0 4px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='24'%3E%3Crect x='10' y='7' width='14' height='10' rx='3' fill='%23fff3ee' opacity='.88'/%3E%3C/svg%3E") 0 calc(100% - 4px) repeat-x;animation:slide 34s linear infinite}
 .trust:hover .track{animation-play-state:paused}
-.logo-tile{width:150px;height:96px;flex:none;display:grid;place-items:center;background:#fff8f5;border:2.5px solid var(--btn-bd);border-radius:14px;box-shadow:0 5px 0 var(--btn-bd);padding:12px}
-.logo-tile img{max-height:70px;width:auto;object-fit:contain}
+.logo-tile{width:238px;height:136px;flex:none;padding:0 5px}
+.logo-tile::before{content:"";position:absolute;inset:0 5px;background:#2a151a;border-radius:10px}
+.logo-tile{position:relative;display:grid;place-items:center}
+.logo-tile img{position:relative;width:auto;max-width:82%;max-height:80%;object-fit:contain;transition:transform .2s}
+.logo-tile:hover img{transform:scale(1.07)}
 @keyframes slide{to{transform:translateX(-50%)}}
 .stats{background:var(--bg2);border-bottom:3px solid var(--bd)}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -337,7 +338,6 @@ footer small{color:var(--mute);font:700 11px var(--mono);letter-spacing:.06em}
   .hero .actions .btn{width:100%}
   .hero h1{text-shadow:3px 3px 0 var(--red)}
   .brand span{font-size:17px}
-  .logo-tile{width:120px;height:80px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -362,7 +362,7 @@ footer small{color:var(--mute);font:700 11px var(--mono);letter-spacing:.06em}
 .hero .chips span:nth-child(2){animation-delay:-1.5s}.hero .chips span:nth-child(3){animation-delay:-3s}
 @keyframes bob{50%{transform:translateY(-6px)}}
 .hero .inner{will-change:transform,opacity}
-.scrollcue{position:absolute;z-index:4;left:50%;bottom:64px;width:26px;height:42px;border:2.5px solid rgba(255,255,255,.7);border-radius:20px;transform:translateX(-50%);opacity:.85}
+.scrollcue{position:absolute;z-index:4;left:50%;bottom:52px;width:26px;height:42px;border:2.5px solid rgba(255,255,255,.7);border-radius:20px;transform:translateX(-50%);opacity:.85}
 .scrollcue::after{content:"";position:absolute;left:50%;top:8px;width:5px;height:9px;margin-left:-2.5px;border-radius:3px;background:#fff;animation:cue 1.8s ease-in-out infinite}
 @keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
 
@@ -398,9 +398,6 @@ h2.title{background:linear-gradient(90deg,var(--ink) 40%,var(--red-hi) 50%,var(-
 .stat b{display:inline-block;font-variant-numeric:tabular-nums}
 .stat{transition:background .25s}.stat:hover{background:rgba(225,29,46,.08)}
 
-/* marquee: second row runs the other way */
-.track.rev2{animation-direction:reverse;margin-top:16px}
-.trust{padding-bottom:36px}
 
 /* nicer FAQ + chips + filters */
 .faq details{transition:transform .2s,box-shadow .2s}.faq details:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--sh)}
@@ -667,3 +664,5 @@ html,body{max-width:100%}
   .bulk-deal>b{order:1;font-size:27px}.bulk-deal .bd-e{order:2}.bulk-deal .bd-s{order:3;font-size:11px;margin-top:3px}
   .bulk-deal .bd-n{font-size:13.5px}
 }
+@media(max-width:620px){.logo-tile{width:170px;height:100px}.track{padding:30px 0}}
+.stat span{display:block;margin-top:8px}
