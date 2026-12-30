@@ -95,16 +95,15 @@ section{padding:clamp(64px,8vw,96px) 0;position:relative;overflow-x:clip}
 @keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
 
 /* ---------- marquee + stats ---------- */
-/* film strip: 34px per hole, and every frame is a multiple of 34px so the loop has no visible seam */
+/* client logo strip */
 .trust{position:relative;z-index:3;background:#0d0708;border-block:4px solid var(--red)}
 .trust .lab{position:absolute;top:0;left:50%;transform:translate(-50%,calc(-100% + 5px));z-index:2;white-space:nowrap}
 .trust .strip{overflow:hidden}
-.track{display:flex;width:max-content;padding:32px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='24'%3E%3Crect x='10' y='7' width='14' height='10' rx='3' fill='%23fff3ee' opacity='.88'/%3E%3C/svg%3E") 0 4px repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='24'%3E%3Crect x='10' y='7' width='14' height='10' rx='3' fill='%23fff3ee' opacity='.88'/%3E%3C/svg%3E") 0 calc(100% - 4px) repeat-x;animation:slide 34s linear infinite}
+.track{display:flex;width:max-content;padding:26px 0;animation:slide 34s linear infinite}
 .trust:hover .track{animation-play-state:paused}
-.logo-tile{width:238px;height:136px;flex:none;padding:0 5px}
-.logo-tile::before{content:"";position:absolute;inset:0 5px;background:#2a151a;border-radius:10px}
-.logo-tile{position:relative;display:grid;place-items:center}
-.logo-tile img{position:relative;width:auto;max-width:82%;max-height:80%;object-fit:contain;transition:transform .2s}
+.logo-tile{position:relative;width:210px;height:116px;flex:none;margin:0 7px;background:#2a151a;border-radius:12px;overflow:hidden}
+/* the logo is fitted inside a centred area, so any shape stays within its box */
+.logo-tile img{position:absolute;inset:0;margin:auto;width:66%;height:60%;max-width:none;object-fit:contain;object-position:center;transition:transform .2s}
 .logo-tile:hover img{transform:scale(1.07)}
 @keyframes slide{to{transform:translateX(-50%)}}
 .stats{background:var(--bg2);border-bottom:3px solid var(--bd)}
@@ -664,5 +663,5 @@ html,body{max-width:100%}
   .bulk-deal>b{order:1;font-size:27px}.bulk-deal .bd-e{order:2}.bulk-deal .bd-s{order:3;font-size:11px;margin-top:3px}
   .bulk-deal .bd-n{font-size:13.5px}
 }
-@media(max-width:620px){.logo-tile{width:170px;height:100px}.track{padding:30px 0}}
+@media(max-width:620px){.logo-tile{width:150px;height:86px;margin:0 5px}.track{padding:22px 0}}
 .stat span{display:block;margin-top:8px}
