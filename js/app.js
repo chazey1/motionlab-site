@@ -269,7 +269,7 @@
   var BULK = {
     t1: { base: 5, voRate: 0.6, bundles: [[10, 45], [20, 85], [30, 125]] },
     t2: { base: 7, voRate: 0, bundles: [[10, 65], [20, 125], [30, 185]] },
-    t3: { base: 10, voRate: 0, bundles: [] }
+    t3: { base: 10, voRate: 0, bundles: [[10, 90], [20, 170], [30, 260]] }
   };
   function bundlePrice(bundles, base, qty) {
     var dp = [0];
@@ -377,11 +377,12 @@
     if (filter === "all" || filter === "short") {
       var deals = h("div", { class: "bulk card", role: "group", "aria-label": "Bulk pricing" },
         h("div", { class: "bulk-head" }, h("span", { class: "tag", text: "Bulk discount" }), h("h3", { text: "Buy more, pay less" }), h("p", { text: "Tap a deal to add it to your cart." })));
-      ["t1", "t2"].forEach(function (sku) {
+      ["t1", "t2", "t3"].forEach(function (sku) {
         var p = prod(sku), b = BULK[sku]; if (!p) return;
         var row = h("div", { class: "bulk-deals" });
-        b.bundles.forEach(function (d, n) {
-          var save = r2(b.base * d[0] - d[1]), best = n === b.bundles.length - 1;
+        var low = Math.min.apply(null, b.bundles.map(function (d) { return d[1] / d[0]; })); // highlight the lowest price per short
+        b.bundles.forEach(function (d) {
+          var save = r2(b.base * d[0] - d[1]), best = d[1] / d[0] === low;
           row.appendChild(h("button", { class: "bulk-deal" + (best ? " best" : ""), type: "button", disabled: !open, "aria-label": "Add " + d[0] + " " + p.name + "s for $" + d[1] + ", save $" + save, onclick: function () { addToCart(sku, d[0], false); } },
             h("span", { class: "bd-n", text: d[0] + " shorts" }), h("b", { text: "$" + d[1] }),
             h("span", { class: "bd-e", text: usd(d[1] / d[0]) + " each" }), h("span", { class: "bd-s", text: "Save $" + save })));
@@ -396,10 +397,10 @@
       var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
-      if (p.sku === "t1" || p.sku === "t2") pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts (separate)" }));
+      var bulk = BULK[p.sku] && BULK[p.sku].bundles;
+      if (bulk && bulk.length) pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts (separate)" }));
       var dealLines = [];
-      if (p.sku === "t1") dealLines.push("Bulk: 10 for $45 · 20 for $85 · 30 for $125");
-      else if (p.sku === "t2") dealLines.push("Bulk: 10 for $65 · 20 for $125 · 30 for $185");
+      if (bulk && bulk.length) dealLines.push("Bulk: " + bulk.map(function (d) { return d[0] + " for $" + d[1]; }).join(" · "));
       var dealBox = dealLines.length ? h.apply(null, ["div", { style: "margin-top:4px;display:grid;gap:2px" }].concat(dealLines.map(function (t) { return h("small", { text: t, style: "font-size:12px;color:var(--mute);font-weight:500" }); }))) : null;
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
       var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : ""), style: "--i:" + g.children.length },
