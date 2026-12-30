@@ -164,25 +164,44 @@
   function exists(url) {
     return fetch(url, { method: "HEAD" }).then(function (r) { return r.ok && /video|octet-stream/i.test(r.headers.get("content-type") || ""); }).catch(function () { return false; });
   }
-  // YouTube shorts: show the thumbnail, load the player only when tapped, one playing at a time
-  var stopYT = function () {};
-  function addShortYT(g, info, tier) {
-    var results = [info.views, info.players].filter(Boolean).join(" · "), title = info.server || tier, label = title + (results ? ", " + results : "") + " (" + tier + ")";
-    var base = "https://i.ytimg.com/vi/" + info.yt + "/", img = h("img", { class: "ytthumb", alt: "", loading: "lazy", decoding: "async" });
-    // oar2 is the vertical frame; YouTube serves a 120px grey image when a size is missing
-    var fallback = function () { if (img.src.indexOf("hqdefault") < 0) img.src = base + "hqdefault.jpg"; };
-    img.addEventListener("error", fallback); img.addEventListener("load", function () { if (img.naturalWidth <= 120) fallback(); });
-    img.src = base + "oar2.jpg";
-    var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
+  // Short examples: a small thumbnail card, and one big player that opens on tap
+  var lb = $("#lb"), lbFocus = null, lbSku = "";
+  function closeLb() {
+    if (!lb.classList.contains("on")) return;
+    lb.classList.remove("on"); lb.setAttribute("aria-hidden", "true"); $("#lbFrame").textContent = "";
+    if (lbFocus && lbFocus.focus) lbFocus.focus();
+  }
+  function openLb(o) {
+    allVideos.forEach(function (v) { v.pause(); }); lbFocus = document.activeElement; lbSku = o.sku;
+    var f = $("#lbFrame"); f.textContent = "";
+    if (o.yt) f.appendChild(h("iframe", { title: o.title, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin", src: "https://www.youtube-nocookie.com/embed/" + o.yt + "?autoplay=1&playsinline=1&rel=0" }));
+    else { var v = h("video", { src: o.src, controls: "", playsinline: "", autoplay: "" }); f.appendChild(v); v.play().catch(function () {}); }
+    $("#lbTitle").textContent = o.title; $("#lbSub").textContent = o.sub;
+    $("#lbBuy").hidden = !prod(o.sku);
+    lb.classList.add("on"); lb.setAttribute("aria-hidden", "false"); $("#lbClose").focus();
+  }
+  $("#lbClose").addEventListener("click", closeLb);
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+  $("#lbBuy").addEventListener("click", function () { var k = lbSku; closeLb(); addToCart(k, 1, false); openDrawer("cart"); });
+  function addShort(g, src, info, tier, n) {
+    info = info || {};
+    var results = [info.views, info.players].filter(Boolean).join(" · "), title = info.server || tier + " example " + n, media;
+    if (info.yt) {
+      var base = "https://i.ytimg.com/vi/" + info.yt + "/";
+      media = h("img", { class: "ytthumb", alt: "", loading: "lazy", decoding: "async" });
+      // oar2 is the vertical frame; YouTube serves a 120px grey image when a size is missing
+      var fallback = function () { if (media.src.indexOf("hqdefault") < 0) media.src = base + "hqdefault.jpg"; };
+      media.addEventListener("error", fallback); media.addEventListener("load", function () { if (media.naturalWidth <= 120) fallback(); });
+      media.src = base + "oar2.jpg";
+    } else {
+      media = h("video", { preload: "metadata", playsinline: "", muted: "", tabindex: "-1", "aria-hidden": "true", src: src + "#t=1.3" }); // 1.3s: past the fade-in, so the thumbnail is not washed out
+      media.addEventListener("error", function () { card.remove(); });
+    }
+    var play = h("button", { class: "play", type: "button", "aria-label": "Play " + title + (results ? ", " + results : "") + " (" + tier + " example " + n + ")" });
     play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
-    var frame = h("div", { class: "vframe" }, img, play);
-    var card = h("div", { class: "card vcard" }, h("div", { class: "vtag" }, h("span", { text: title }), results ? h("small", { text: results }) : null), frame);
-    play.addEventListener("click", function () {
-      allVideos.forEach(function (o) { o.pause(); }); stopYT();
-      var f = h("iframe", { class: "ytplay", title: label, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen: "", referrerpolicy: "strict-origin-when-cross-origin", src: "https://www.youtube-nocookie.com/embed/" + info.yt + "?autoplay=1&playsinline=1&rel=0" });
-      frame.appendChild(f); card.classList.add("playing");
-      stopYT = function () { f.remove(); card.classList.remove("playing"); stopYT = function () {}; };
-    });
+    var card = h("div", { class: "short" }, media, h("div", { class: "scap" }, h("b", { text: title }), results ? h("small", { text: results }) : null), play);
+    play.addEventListener("click", function () { openLb({ yt: info.yt, src: src, title: title, sub: tier + (results ? " · " + results : ""), sku: g.dataset.sku }); });
     g.appendChild(card);
   }
   function addVideo(g, src, label, wide, info) {
@@ -196,7 +215,7 @@
     var frame = h("div", { class: "vframe" }, v, play);
     var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, wide ? null : h("div", { class: "vtag" }, h("span", { text: info.server || tier }), results ? h("small", { text: results }) : null), frame);
     play.addEventListener("click", function () {
-      allVideos.forEach(function (o) { if (o !== v) o.pause(); }); stopYT();
+      allVideos.forEach(function (o) { if (o !== v) o.pause(); });
       v.controls = true; v.play().catch(function () {});
     });
     v.addEventListener("play", function () { card.classList.add("playing"); });
@@ -209,7 +228,7 @@
     for (var i = 1; i <= MAXV; i++) { var o = (window.ML_WORK || {})[prefix + i]; urls.push("videos/" + (o && o.file || prefix + i) + ".mp4"); }
     var yt = urls.map(function (u, i) { var w = (window.ML_WORK || {})[prefix + (i + 1)]; return !wide && w && w.yt ? w : null; });
     return Promise.all(urls.map(function (u, i) { return yt[i] ? true : exists(u); })).then(function (ok) {
-      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; if (yt[i]) addShortYT(g, yt[i], label + " " + (i + 1)); else addVideo(g, u, label + " " + (i + 1), wide, (window.ML_WORK || {})[prefix + (i + 1)]); } });
+      var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; if (wide) addVideo(g, u, label + " " + (i + 1), wide); else addShort(g, u, (window.ML_WORK || {})[prefix + (i + 1)], label, i + 1); } });
       return n;
     });
   }
@@ -390,35 +409,41 @@
       $("#notice").appendChild(deals);
     }
     var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
+    var HEADS = { short: ["Shorts", "One video at a time"], long: ["Long-form and trailers", "Full YouTube edits and server trailers"], pack: ["Packages", "Shorts plus account management"] }, lastCat = "";
+    function trailer() {
+      g.appendChild(h("article", { class: "card glow prod rv in half", style: "--i:" + g.children.length },
+        h("div", { class: "cat", text: "Custom" }), h("h3", { text: "Server Trailer" }),
+        h("div", { class: "price" }, "$20+", h("small", { text: "/ video" })),
+        h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 2–3 day turnaround" })),
+        h("a", { class: "btn alt", href: "#contact", "data-plan": "Server Trailer", text: "Request a quote", onclick: function () { $("#plan").value = "Server Trailer"; } })));
+    }
+    var ORDER = ["short", "long", "pack"];
+    list = list.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return ORDER.indexOf(a[0].cat) - ORDER.indexOf(b[0].cat) || a[1] - b[1]; }).map(function (x) { return x[0]; });
     list.forEach(function (p) {
+      if (p.cat !== lastCat) {
+        if (lastCat === "long") trailer();
+        if (filter === "all" && HEADS[p.cat]) g.appendChild(h("div", { class: "phead" }, h("h3", { text: HEADS[p.cat][0] }), h("p", { text: HEADS[p.cat][1] })));
+        lastCat = p.cat;
+      }
       var isLong = p.cat === "long";
       var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
       var bulk = BULK[p.sku] && BULK[p.sku].bundles;
-      if (bulk && bulk.length) pts.appendChild(h("li", { text: "Bulk discount at 10, 20 and 30 shorts (separate)" }));
-      var dealLines = [];
-      if (bulk && bulk.length) dealLines.push("Bulk: " + bulk.map(function (d) { return d[0] + " for $" + d[1]; }).join(" · "));
-      var dealBox = dealLines.length ? h.apply(null, ["div", { style: "margin-top:4px;display:grid;gap:2px" }].concat(dealLines.map(function (t) { return h("small", { text: t, style: "font-size:12px;color:var(--mute);font-weight:500" }); }))) : null;
+      if (bulk && bulk.length) pts.appendChild(h("li", { text: "Cheaper per short from 10 (see deals above)" }));
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
-      var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : ""), style: "--i:" + g.children.length },
+      var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : "") + (isLong ? " half" : p.cat === "pack" ? " third" : ""), style: "--i:" + g.children.length },
         p.hot ? h("span", { class: "tag ribbon", text: "Most booked" }) : null,
         h("div", { class: "cat", text: CAT[p.cat] || p.cat }),
         h("h3", { text: p.name }),
-        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" }), dealBox),
+        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" })),
         pts,
         vo ? h("label", { class: "vo" }, vo, h("span", { text: "Human voiceover +" + usd(p.vo) + (isLong ? " per min" : " each") })) : null,
         isLong ? h("div", { class: "qlab", text: "Minutes of raw footage (max 600)" }) : null,
         h("div", { class: "buy" + (isLong ? " long" : "") }, q.el, add));
       g.appendChild(card); enhance(card);
     });
-    if (filter === "all" || filter === "short") {
-      g.appendChild(h("article", { class: "card glow prod rv in", style: "--i:" + g.children.length },
-        h("div", { class: "cat", text: "Custom" }), h("h3", { text: "Server Trailer" }),
-        h("div", { class: "price" }, "$20+", h("small", { text: "/ video" })),
-        h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 2–3 day turnaround" })),
-        h("a", { class: "btn alt", href: "#contact", "data-plan": "Server Trailer", text: "Request a quote", onclick: function () { $("#plan").value = "Server Trailer"; } })));
-    }
+    if (lastCat === "long") trailer();
     if (!list.length) g.appendChild(h("div", { class: "storemsg card", style: "grid-column:1/-1", text: "Nothing here yet." }));
   }
   async function loadStore() {
@@ -441,13 +466,14 @@
     filter = f; $$("#filters .chip").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.f === f); });
     if (loaded) renderStore();
   }
+  $$("[data-buy]").forEach(function (b) { b.addEventListener("click", function () { if (!prod(b.dataset.buy)) { location.hash = "#store"; return; } addToCart(b.dataset.buy, 1, false); openDrawer("cart"); }); });
   $$("[data-filter]").forEach(function (a) { a.addEventListener("click", function () { setFilter(a.dataset.filter); }); });
   $$("[data-plan]").forEach(function (a) { a.addEventListener("click", function () { $("#plan").value = a.dataset.plan; }); });
 
   /* ---------- drawer: cart -> checkout -> done ---------- */
   var drawer = $("#drawer"), veil = $("#veil"), dlg = $("#trackDlg"), lastFocus = null, pollT = null;
   function openDrawer(v) {
-    lastFocus = document.activeElement; if (v) view = v;
+    lastFocus = document.activeElement; if (v) view = v; $("#toast").classList.remove("on");
     closeTrack(true); drawer.classList.add("on"); veil.classList.add("on"); drawer.setAttribute("aria-hidden", "false"); renderDrawer();
     setTimeout(function () { $("#dClose").focus(); }, 50);
   }
@@ -463,9 +489,9 @@
 
   function totalsBlock(L) {
     var els = [];
-    els.push(h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: usd(L.subtotal) })));
-    if (L.bulkDiscount && L.bulkDiscount > 0) els.push(h("div", {}, h("span", { text: "Bulk discount" }), h("span", { text: "-" + usd(L.bulkDiscount) })));
-    if (L.coupon && L.couponDiscount > 0) els.push(h("div", {}, h("span", { text: "Coupon (" + L.coupon.code + ")" }), h("span", { text: "-" + usd(L.couponDiscount) })));
+    els.push(h("div", {}, h("span", { text: "Subtotal" }), h("span", { text: usd(r2(L.subtotal + (L.bulkDiscount || 0))) })));
+    if (L.bulkDiscount && L.bulkDiscount > 0) els.push(h("div", { class: "save" }, h("span", { text: "Bulk discount" }), h("span", { text: "-" + usd(L.bulkDiscount) })));
+    if (L.coupon && L.couponDiscount > 0) els.push(h("div", { class: "save" }, h("span", { text: "Coupon (" + L.coupon.code + ")" }), h("span", { text: "-" + usd(L.couponDiscount) })));
     els.push(h("div", {}, h("span", { text: "Tax (" + Math.round(rate() * 1000) / 10 + "%)" }), h("span", { text: usd(L.tax) })));
     els.push(h("div", { class: "grand" }, h("span", { text: "Total" }), h("span", { text: usd(L.total) })));
     return h.apply(null, ["div", { class: "sums" }].concat(els));
@@ -497,9 +523,32 @@
     box.appendChild(msg);
     return box;
   }
+  var BADGE = { t1: "T1", t2: "T2", t3: "T3", roblox: "RB", "long": "LF" };
+  function badge(p) { var m = /(\d+)x/.exec(p.name); return h("span", { class: "pbadge", "aria-hidden": "true", text: BADGE[p.sku] || (m ? m[1] + "×" : p.name.charAt(0)) }); }
+  // If a few more shorts reach a bulk deal, say what they really cost
+  function nudge(r) {
+    var b = BULK[r.p.sku]; if (!b || r.vo) return null;
+    for (var i = 0; i < b.bundles.length; i++) {
+      var n = b.bundles[i][0], more = n - r.qty; if (more < 1) continue;
+      if (more > 4) return null;
+      var extra = r2(b.bundles[i][1] - r.line); if (extra >= r2(b.base * more)) return null;
+      return h("button", { class: "nudge", type: "button", onclick: function () { r.c.qty = n; saveCart(); renderDrawer(); } },
+        h("span", { text: extra <= 0 ? "Get " + more + " more for free" : "Get " + more + " more for only " + usd(extra) }), h("b", { text: "Make it " + n }));
+    }
+    return null;
+  }
+  function stepsBar(n) {
+    var o = h("ol", { class: "cksteps", "aria-label": "Checkout progress" });
+    ["Cart", "Pay", "Done"].forEach(function (t, i) { o.appendChild(h("li", { class: i + 1 < n ? "past" : i + 1 === n ? "now" : "", "aria-current": i + 1 === n ? "step" : null }, h("i", { text: i + 1 < n ? "✓" : String(i + 1) }), h("span", { text: t }))); });
+    return o;
+  }
   function renderDrawer() {
     var body = $("#dBody"), foot = $("#dFoot"); body.textContent = ""; foot.textContent = ""; foot.hidden = false;
     var L = syncCart();
+    if (view === "checkout" && !L.rows.length) view = "cart";
+    drawer.classList.toggle("wide", view === "checkout");
+    var sb = $("#dSteps"); if (sb) sb.remove();
+    if (view !== "cart" || L.rows.length) { sb = stepsBar(view === "cart" ? 1 : view === "checkout" ? 2 : 4); sb.id = "dSteps"; body.parentNode.insertBefore(sb, body); }
     if (view === "cart") {
       $("#dTitle").textContent = "Your cart";
       if (!L.rows.length) {
@@ -517,36 +566,51 @@
           small.textContent = v + " min × " + usd(r.unit); tot.textContent = usd(r.line);
           var NL = syncCart(); sumsWrap.textContent = ""; sumsWrap.appendChild(totalsBlock(NL));
         }, function () { renderDrawer(); }) : qtyCtl(r.qty, r.p.max || 100, function (v) { r.c.qty = v; saveCart(); renderDrawer(); });
-        body.appendChild(h("div", { class: "line" },
+        body.appendChild(h("div", { class: "line" }, badge(r.p),
           h("div", {}, h("b", { text: r.p.name + (r.vo ? " (human voiceover)" : "") }), h("br"), small),
           tot,
-          h("div", { class: "ctl" }, q.el, h("button", { class: "rm", type: "button", text: "Remove", onclick: function () { cart = cart.filter(function (x) { return x !== r.c; }); saveCart(); renderDrawer(); } }))));
+          h("div", { class: "ctl" }, q.el, h("button", { class: "rm", type: "button", text: "Remove", onclick: function () { cart = cart.filter(function (x) { return x !== r.c; }); saveCart(); renderDrawer(); } })), nudge(r)));
       });
       sumsWrap.appendChild(totalsBlock(L));
       foot.appendChild(couponBox(L));
       foot.appendChild(sumsWrap);
-      foot.appendChild(h("button", { class: "btn", type: "button", style: "width:100%;margin-top:16px", text: config.storeOpen ? "Checkout" : "Store closed", disabled: !config.storeOpen || !config.paypal, onclick: function () { view = "checkout"; renderDrawer(); } }));
+      foot.appendChild(h("button", { class: "btn", type: "button", style: "width:100%;margin-top:16px", text: config.storeOpen ? "Continue to checkout" : "Store closed", disabled: !config.storeOpen || !config.paypal, onclick: function () { view = "checkout"; renderDrawer(); } }));
       if (!config.paypal) foot.appendChild(h("p", { class: "fine", text: "Online checkout isn't available right now. Message us on Discord to order." }));
       else foot.appendChild(h("p", { class: "fine", text: "Secure checkout with PayPal or debit/credit card." }));
     } else if (view === "checkout") {
       $("#dTitle").textContent = "Checkout"; foot.hidden = true;
-      if (!L.rows.length) { view = "cart"; return renderDrawer(); }
-      body.appendChild(h("button", { class: "rm", type: "button", style: "background:none;border:0;font-weight:700;text-decoration:underline;margin-bottom:14px;color:var(--mute)", text: "← Back to cart", onclick: function () { view = "cart"; renderDrawer(); } }));
       function fld(label, name, opts) {
-        var inp = h(opts.area ? "textarea" : "input", { name: name, maxlength: opts.max, autocomplete: opts.ac, type: opts.type, placeholder: opts.ph });
+        var note = h("small", { class: "fnote", id: "fn-" + name, text: opts.note || "" });
+        var inp = h(opts.area ? "textarea" : "input", { name: name, id: "ck-" + name, maxlength: opts.max, autocomplete: opts.ac, type: opts.type, placeholder: opts.ph, inputmode: opts.type === "email" ? "email" : null, "aria-describedby": "fn-" + name });
         inp.value = cust[name] || "";
-        inp.addEventListener("input", function () { cust[name] = inp.value; store.set("ml_cust", cust); setErr(""); });
-        return h("label", { class: "field" }, h("span", { text: label }), inp);
+        inp.addEventListener("input", function () { cust[name] = inp.value; store.set("ml_cust", cust); setErr(""); if (inp.getAttribute("aria-invalid")) check(); });
+        function check() { // only after they leave the field, so nobody is told off while typing
+          var bad = opts.check ? opts.check(inp.value.trim()) : "";
+          if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+          note.textContent = bad || opts.note || ""; note.classList.toggle("bad", !!bad);
+        }
+        inp.addEventListener("blur", function () { if (inp.value.trim()) check(); }); inp.mlCheck = check;
+        return h("label", { class: "field" }, h("span", {}, label, opts.opt ? h("em", { text: "Optional" }) : null), inp, note);
       }
-      body.appendChild(fld("Your name", "name", { max: 80, ac: "name" }));
-      body.appendChild(fld("Email (for your invoice & order updates from help@motion-lab.in)", "email", { max: 120, ac: "email", type: "email" }));
-      body.appendChild(fld("Discord username (optional)", "discord", { max: 60 }));
-      body.appendChild(fld("Notes for your editor (optional)", "notes", { max: 1500, area: true, ph: "Links to footage, server IP, style references…" }));
-      body.appendChild(h("div", { class: "sec", style: "margin-top:6px" }, totalsBlock(L)));
-      var err = h("div", { class: "err", id: "ppErr", role: "alert" }); body.appendChild(err);
-      body.appendChild(h("div", { id: "pp" }, h("p", { class: "fine", text: "Loading secure payment…" })));
-      body.appendChild(h("p", { class: "fine", text: "Payments are processed by PayPal. We never see your card details." }));
-      body.appendChild(h("p", { class: "fine" }, "By ordering you agree to our ", h("a", { href: "terms.html", target: "_blank", rel: "noopener", text: "Terms of Service" }), "."));
+      var form = h("div", { class: "ckform" }), side = h("aside", { class: "ckside", "aria-label": "Order summary" });
+      form.appendChild(h("h4", { text: "Your details" }));
+      form.appendChild(h("div", { class: "ck2" },
+        fld("Name", "name", { max: 80, ac: "name", check: function (v) { return v ? "" : "Enter your name."; } }),
+        fld("Email", "email", { max: 120, ac: "email", type: "email", note: "Your invoice and updates go here.", check: function (v) { return okEmail(v) ? "" : "Enter a valid email, like name@gmail.com."; } })));
+      form.appendChild(fld("Discord username", "discord", { max: 60, opt: true, note: "So your editor can reach you faster." }));
+      form.appendChild(fld("Notes for your editor", "notes", { max: 1500, area: true, opt: true, ph: "Server IP, what to show, links to footage or styles you like" }));
+      form.appendChild(h("h4", { text: "Payment" }));
+      form.appendChild(h("div", { class: "err", id: "ppErr", role: "alert" }));
+      form.appendChild(h("div", { id: "pp" }, h("p", { class: "fine pload", text: "Loading secure payment…" })));
+      form.appendChild(h("p", { class: "fine" }, "PayPal handles your payment, so we never see your card details. By ordering you agree to our ", h("a", { href: "terms.html", target: "_blank", rel: "noopener", text: "Terms of Service" }), "."));
+      side.appendChild(h("div", { class: "ckhead" }, h("h4", { text: "Your order" }), h("button", { class: "rm", type: "button", text: "Edit cart", onclick: function () { view = "cart"; renderDrawer(); } })));
+      L.rows.forEach(function (r) {
+        side.appendChild(h("div", { class: "ckitem" }, badge(r.p), h("div", {}, h("b", { text: r.p.name }), h("small", { text: (r.p.cat === "long" ? r.qty + " minutes" : "Quantity " + r.qty) + (r.vo ? ", human voiceover" : "") })), h("span", { text: usd(r2(r.line + (r.saving || 0))) })));
+      });
+      side.appendChild(totalsBlock(L));
+      var next = h("ol", { class: "cknext" }); ["Get your order ID and invoice by email", "Chat with your editor from Track order", "Most orders arrive in 2–3 days"].forEach(function (t) { next.appendChild(h("li", { text: t })); });
+      side.appendChild(h("h4", { class: "nexth", text: "What happens next" })); side.appendChild(next);
+      body.appendChild(h("div", { class: "ck" }, form, side)); body.scrollTop = 0;
       mountPayPal();
     } else if (view === "done") {
       $("#dTitle").textContent = "Order placed"; foot.hidden = true;
@@ -596,7 +660,8 @@
       ppButtons = paypal.Buttons({
         style: { layout: "vertical", shape: "rect", label: "paypal" },
         onClick: function (data, actions) {
-          var e = validateCust(); if (e) { setErr(e); return actions.reject(); }
+          var e = validateCust();
+          if (e) { setErr(e); ["email", "name"].forEach(function (n) { var x = $("#ck-" + n); if (x && x.mlCheck) { x.mlCheck(); if (x.getAttribute("aria-invalid")) x.focus(); } }); return actions.reject(); }
           setErr(""); return actions.resolve();
         },
         createOrder: async function () {

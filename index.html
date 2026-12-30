@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <title>MotionLab | Minecraft Server Marketing</title>
-<link rel="stylesheet" href="css/styles.css?v=28">
+<link rel="stylesheet" href="css/styles.css?v=29">
 <link rel="stylesheet" href="css/responsive-fix.css?v=1">
 <script>
 (function(){var d=document.documentElement;d.className="";try{var t=localStorage.getItem("ml_theme");d.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}})();
@@ -124,14 +124,18 @@
     </div>
 
     <div id="tab-shorts" role="tabpanel">
-      <div class="tier rv"><h3>Tier 01 <em>Starter Cut · $5</em></h3><p><b>Best for posting often.</b> AI voiceover included. Human +$0.60.</p>
-        <div class="vgrid" data-prefix="exampletierone" data-label="Tier 1 example"></div></div>
-      <div class="tier rv"><h3>Tier 02 <em>Enhanced Cut · $7</em></h3><p><b>Best for story-style promos.</b> Adds animations and transitions to Tier 01.</p>
-        <div class="vgrid" data-prefix="exampletiertwo" data-label="Tier 2 example"></div></div>
-      <div class="tier rv"><h3>Tier 03 <em>Premium Cut · $10</em></h3><p><b>Best for launches and big updates.</b> Cinematic grade and effects.</p>
-        <div class="vgrid" data-prefix="exampletierthree" data-label="Tier 3 example"></div></div>
-      <div class="tier rv" style="margin-bottom:0"><h3>Roblox <em>Roblox Shorts · $5</em></h3><p><b>Best for Roblox stories and game promos.</b> Up to 1 minute long. These examples are longer cuts.</p>
-        <div class="vgrid" data-prefix="exampleroblox" data-label="Roblox example"></div></div>
+      <article class="card tier rv"><div class="tinfo"><h3>Tier One</h3><em>Starter Cut</em><div class="tprice">$5 <small>/ short</small></div><p><b>Best for posting often.</b> AI voiceover included. Human +$0.60.</p>
+        <button class="btn sm" type="button" data-buy="t1">Add to cart</button></div>
+        <div class="vgrid" data-prefix="exampletierone" data-label="Tier One" data-sku="t1"></div></article>
+      <article class="card tier rv"><div class="tinfo"><h3>Tier Two</h3><em>Enhanced Cut</em><div class="tprice">$7 <small>/ short</small></div><p><b>Best for story-style promos.</b> Adds animations and transitions to Tier One.</p>
+        <button class="btn sm" type="button" data-buy="t2">Add to cart</button></div>
+        <div class="vgrid" data-prefix="exampletiertwo" data-label="Tier Two" data-sku="t2"></div></article>
+      <article class="card tier rv"><div class="tinfo"><h3>Tier Three</h3><em>Premium Cut</em><div class="tprice">$10 <small>/ short</small></div><p><b>Best for launches and big updates.</b> Cinematic grade and effects.</p>
+        <button class="btn sm" type="button" data-buy="t3">Add to cart</button></div>
+        <div class="vgrid" data-prefix="exampletierthree" data-label="Tier Three" data-sku="t3"></div></article>
+      <article class="card tier rv"><div class="tinfo"><h3>Roblox</h3><em>Roblox Shorts</em><div class="tprice">$5 <small>/ short</small></div><p><b>Best for Roblox stories and game promos.</b> Up to 1 minute long. These examples are longer cuts.</p>
+        <button class="btn sm" type="button" data-buy="roblox">Add to cart</button></div>
+        <div class="vgrid" data-prefix="exampleroblox" data-label="Roblox" data-sku="roblox"></div></article>
     </div>
 
     <div id="tab-long" role="tabpanel" hidden>
@@ -247,6 +251,11 @@
   <div class="dh"><h3>Track your order</h3><button class="iconbtn" id="tClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dbody" id="tBody"></div>
 </div>
+<!-- VIDEO PLAYER (example shorts open here) -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Example video" aria-hidden="true">
+  <div class="lbin"><div class="lbframe" id="lbFrame"></div>
+    <div class="lbbar"><div><b id="lbTitle"></b><small id="lbSub"></small></div><button class="btn sm" type="button" id="lbBuy">Add to cart</button><button class="iconbtn" type="button" id="lbClose" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <!-- HELP CHAT (admin: Chaze) -->
@@ -267,6 +276,6 @@
 
 <script src="js/reviews.js?v=2"></script>
 <script src="js/work.js?v=4"></script>
-<script src="js/app.js?v=28"></script>
+<script src="js/app.js?v=29"></script>
 </body>
 </html>
