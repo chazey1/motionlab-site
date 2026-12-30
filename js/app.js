@@ -808,7 +808,7 @@
   var cw = $(".contact .wrap"); if (cw) { cw.children[0].dataset.rv = "left"; cw.children[1].dataset.rv = "right"; }
   $$(".tier h3").forEach(function (c) { c.dataset.rv = "left"; });
   // stat count-up
-  var stats = $$(".stat b[data-to]");
+  var stats = $$(".num b[data-to]");
   function runCount(b) {
     var to = parseFloat(b.dataset.to), dec = +b.dataset.dec || 0, pre = b.dataset.pre || "", suf = b.dataset.suf || "", t0 = null, dur = 1400;
     function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = pre + (to * e).toFixed(dec) + suf; if (k < 1) requestAnimationFrame(step); }
