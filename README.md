@@ -12,6 +12,8 @@ Static site (no build step): `index.html`, `css/styles.css`, `js/app.js`, `js/re
 - `exampletierthree1.mp4`, ... : Tier 3 examples
 - `examplelongform1.mp4`, ... : long-form examples (if none are uploaded, the old Google Drive embeds are shown)
 
+Card titles (server name, views, players gained) are set in `js/work.js`, by file name.
+
 Up to 12 per group. Numbers can skip. A tier with no files is hidden automatically.
 Client logos (Trusted by strip): upload `clientlogo1` … `clientlogo16` to `logos/` (.png, .webp, .jpg or .svg, lowercase). To use more than 16, raise `LOGO_COUNT` in `js/app.js`. Missing numbers are skipped.
 The older `tier*-sample-*.mp4` and `premium-sample-*.mp4` files are no longer used and can be deleted.

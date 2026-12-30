@@ -165,12 +165,15 @@
     return fetch(url, { method: "HEAD" }).then(function (r) { return r.ok && /video|octet-stream/i.test(r.headers.get("content-type") || ""); }).catch(function () { return false; });
   }
   function addVideo(g, src, label, wide) {
+    // Server name and results come from js/work.js
+    var info = (window.ML_WORK || {})[src.split("/").pop().replace(".mp4", "")] || {}, results = [info.views, info.players].filter(Boolean).join(" · ");
+    var tier = label; if (info.server) label = info.server + (results ? ", " + results : "") + " (" + tier + ")";
     var v = h("video", { preload: "metadata", playsinline: "", "aria-label": label });
     v.setAttribute("src", src + "#t=0.1");
     var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
     play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
     var frame = h("div", { class: "vframe" }, v, play);
-    var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, wide ? null : h("div", { class: "vtag", text: label }), frame);
+    var card = h("div", { class: "card vcard" + (wide ? " wide" : "") }, wide ? null : h("div", { class: "vtag" }, h("span", { text: info.server || tier }), results ? h("small", { text: results }) : null), frame);
     play.addEventListener("click", function () {
       allVideos.forEach(function (o) { if (o !== v) o.pause(); });
       v.controls = true; v.play().catch(function () {});

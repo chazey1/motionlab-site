@@ -1,4 +1,5 @@
 window.ML_REVIEWS=[
+["Vic",5,"Great Videos, Definitely worth the money! The shorts performed really well and brought a huge number of new players to my server. I went from around 3–5 concurrent players to over 25 concurrent players now. Great quality, great results, and I'll definitely be ordering more and recommending them to other server owners!"],
 ["Tyler",5,"Incredibly fast and great quality, for such low price, will 100% be buying from him again in the future, great service.","assets/avatars/tyler.png","Discord"],
 ["_cfk",5,"High quality ads even tho it was only T1, very fast delivery, and ofc cheap, nowadays those 3 never mix but they made it happen, i will 100% be getting more for all my projects","assets/avatars/cfk.png","Discord"],
 ["clarx",5,"Amazing, fast, and nice. Chase is my go to. If there were a loyal customer discount, I would be first in line. Great work from an amazing man and his team.","assets/avatars/clarx.png","Discord"],
@@ -13,7 +14,6 @@ window.ML_REVIEWS=[
 ["Fletzr",5,"Second time buying. Great quality, meets all my expectations for a cheap price. 100% recommended!"],
 ["clarx",5,"Like, I have no words only 5 bucks and you get this amazing work. Will get more in the future."],
 ["clarx",4,"Second time buying seems weird, like the thought just disappeared. 1 was way better than the 2 one."],
-["Vic",5,"Great Videos, Definitely worth the money! The shorts performed really well and brought a huge number of new players to my server. I went from around 3–5 concurrent players to over 25 concurrent players now. Great quality, great results, and I'll definitely be ordering more and recommending them to other server owners!"],
 ["tom",5,"Great quality, Insane Videos, Fast delivery. Will order more!!!"],
 ["Adventurine",5,"Fast response, videos are always on time, and super high quality. Highly recommend!"],
 ["Vexor",5,"Honestly amazing work.. I have nothing else to say. Work was completed fast, and I love it."],
