@@ -66,31 +66,9 @@
   var root = document.documentElement;
   function applyTheme(next) { root.setAttribute("data-theme", next); try { localStorage.setItem("ml_theme", next); } catch (e) {} }
   $("#theme").addEventListener("click", function () {
-    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { applyTheme(next); return; }
-    var r = this.getBoundingClientRect();
-    var x = r.left + r.width / 2, y = r.top + r.height / 2;
-    var w = window.innerWidth || root.clientWidth, h = window.innerHeight || root.clientHeight;
-    var rx = Math.max(x, w - x), ry = Math.max(y, h - y);
-    var rad = Math.ceil(Math.sqrt(rx * rx + ry * ry)) + 2;
-    root.style.setProperty("--ml-wx", x + "px");
-    root.style.setProperty("--ml-wy", y + "px");
-    root.style.setProperty("--ml-wr", rad + "px");
-    if (document.startViewTransition) {
-      try { var vt = document.startViewTransition(function () { applyTheme(next); }); if (vt && vt.finished && vt.finished.catch) vt.finished.catch(function () {}); return; } catch (e) {}
-    }
-    // Fallback: a circle of the old theme closes over the screen, then the theme swaps.
-    var ov = document.createElement("div");
-    ov.className = "ml-wipe";
-    ov.style.setProperty("--ml-wx", x + "px");
-    ov.style.setProperty("--ml-wy", y + "px");
-    ov.style.setProperty("--ml-wr", rad + "px");
-    ov.style.setProperty("--ml-wipe-bg", getComputedStyle(root).getPropertyValue("--bg").trim() || "#0d0708");
-    ov.style.animationDirection = "reverse";
-    document.body.appendChild(ov);
-    var done = false, fin = function () { if (done) return; done = true; applyTheme(next); try { ov.remove(); } catch (e) {} };
-    ov.addEventListener("animationend", fin);
-    setTimeout(fin, 700);
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light", swap = function () { applyTheme(next); };
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+    if (!(window.mlInk && window.mlInk(this, swap)) && !root.classList.contains("inking")) swap(); // the ink spill lives in js/ink.js
   });
   $("#burger").addEventListener("click", function () {
     var on = document.body.classList.toggle("menu"); this.setAttribute("aria-expanded", on);
@@ -873,18 +851,20 @@
       var prev = $("#helpMsg") ? $("#helpMsg").value : "", hadFocus = document.activeElement && document.activeElement.id === "helpMsg";
       var old = $("#helpMsgs"), wasBottom = old ? old.scrollTop + old.clientHeight >= old.scrollHeight - 40 : true;
       body.textContent = "";
-      body.appendChild(h("p", { class: "help-intro", text: c.status === "closed" ? "This chat is closed. Send a message to open it again." : "This is a private chat with " + (c.agent || agent) + "." }));
+      body.appendChild(h("p", { class: "help-intro", text: c.status === "closed" ? "This chat is closed. Type a message to open it again." : "Only you and " + (c.agent || agent) + " can see this chat." }));
       var box = h("div", { class: "help-msgs", id: "helpMsgs" });
+      var lastDay = "";
       (c.messages || []).forEach(function (m) {
         var mine = m.sender === "customer";
-        var sm = h("small", {}, (mine ? "You" : (c.agent || agent)) + " \u00b7 " + new Date(m.created_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
-        if (mine) sm.appendChild(h("span", { class: "tk" + (m.read_at ? " rd" : ""), title: m.read_at ? "Read by " + (c.agent || agent) : "Sent", text: m.read_at ? " ✓✓" : " ✓" }));
-        var el = h("div", { class: "help-m" + (mine ? " me" : "") }, sm);
+        var at = new Date(m.created_at), day = at.toLocaleDateString([], { day: "numeric", month: "short" });
+        if (day !== lastDay) { lastDay = day; box.appendChild(h("div", { class: "help-day", text: day })); }
+        var el = h("div", { class: "help-m" + (mine ? " me" : "") }, h("b", { text: "<" + (mine ? "You" : (c.agent || agent)) + "> " }));
         linkify(m.body).forEach(function (n) { el.appendChild(n); });
+        el.appendChild(h("small", { title: mine ? (m.read_at ? "Read by " + (c.agent || agent) : "Sent") : null, text: at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (mine ? (m.read_at ? " ✓✓" : " ✓") : "") }));
         box.appendChild(el);
       });
       body.appendChild(box);
-      var inp = h("input", { id: "helpMsg", maxlength: 1000, placeholder: "Type your message\u2026", autocomplete: "off" });
+      var inp = h("input", { id: "helpMsg", maxlength: 1000, "aria-label": "Your message", placeholder: "Message " + (c.agent || agent), autocomplete: "off" });
       inp.value = prev;
       var send = async function () {
         var t = inp.value.trim(); if (!t || !S) return;

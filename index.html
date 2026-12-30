@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <title>MotionLab | Minecraft Server Marketing</title>
-<link rel="stylesheet" href="css/styles.css?v=41">
+<link rel="stylesheet" href="css/styles.css?v=43">
 <link rel="stylesheet" href="css/responsive-fix.css?v=2">
 <script>
 (function(){var d=document.documentElement;d.className="";try{var t=localStorage.getItem("ml_theme");d.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}})();
@@ -93,14 +93,14 @@
       <span class="srv-on"><span><em data-count="70" data-suf="+">70+</em> online</span><i class="ping"><u></u><u></u><u></u><u></u><u></u></i></span>
     </div>
     <div class="srv" role="listitem">
-      <span class="srv-ic"><img src="assets/srv-dough.png" alt="" width="96" height="96"></span>
+      <span class="srv-ic"><img src="assets/srv-dough.webp" alt="" width="96" height="96"></span>
       <span class="srv-tx"><b>DoughVanilla</b>
         <span>Started with <em class="r">0 players</em></span>
         <span>Grew to <em class="g">35 online</em></span></span>
       <span class="srv-on"><span><em data-count="35" data-suf="">35</em> online</span><i class="ping"><u></u><u></u><u></u><u></u><u></u></i></span>
     </div>
     <div class="srv" role="listitem">
-      <span class="srv-ic"><img src="assets/srv-anchor.png" alt="" width="96" height="96"></span>
+      <span class="srv-ic"><img src="assets/srv-anchor.webp" alt="" width="96" height="96"></span>
       <span class="srv-tx"><b>AnchorVanilla</b>
         <span>Shop survival server</span>
         <span><em class="g">51 players</em> at launch</span></span>
@@ -108,18 +108,6 @@
     </div>
   </div>
 </div>
-
-<!-- CLIENT QUOTE: from Vic's review in js/reviews.js -->
-<section id="results" class="results">
-  <div class="wrap">
-    <article class="card result rv" aria-label="Client review">
-      <div class="rquote"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
-        <blockquote>“The shorts performed really well and brought a huge number of new players to my server.”</blockquote>
-        <p>Vic, server owner</p>
-        <a class="btn" href="#store">Get shorts for your server</a></div>
-    </article>
-  </div>
-</section>
 
 <!-- SERVICES -->
 <section id="services">
@@ -279,11 +267,8 @@
 <!-- HELP CHAT (admin: Chaze) -->
 <div class="help-wrap" id="helpWrap">
   <section class="help-panel" id="helpPanel" role="dialog" aria-label="MotionLab help chat" aria-hidden="true">
-    <div class="help-head">
-      <span class="help-ava"><img src="assets/logo-icon.png" alt="" width="36" height="36"></span>
-      <div class="help-who"><b>MotionLab Help</b><span class="help-st" id="helpStatus"><i></i><span>Checking\u2026</span></span></div>
-      <button class="help-x" id="helpClose" type="button" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
+    <div class="help-head"><b>MotionLab chat</b><span class="help-st" id="helpStatus"><i></i><span>Checking…</span></span>
+      <button class="help-x" id="helpClose" type="button" aria-label="Close chat">x</button></div>
     <div class="help-body" id="helpBody"></div>
   </section>
   <button class="help-fab" id="helpFab" type="button" aria-label="Chat with MotionLab support" aria-expanded="false">
@@ -294,8 +279,9 @@
 
 <script src="js/hero.js?v=1"></script>
 <script src="js/leaves.js?v=1"></script>
+<script src="js/ink.js?v=1"></script>
 <script src="js/reviews.js?v=2"></script>
 <script src="js/work.js?v=4"></script>
-<script src="js/app.js?v=41"></script>
+<script src="js/app.js?v=43"></script>
 </body>
 </html>
