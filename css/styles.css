@@ -807,3 +807,9 @@ h2.title{padding-bottom:.16em;margin-bottom:0}
   .prod .price{min-height:0}
   .prod.hot{padding-top:24px}
 }
+/* three client results */
+.result{grid-template-columns:repeat(3,1fr)}
+.result .jump{font-size:clamp(40px,5.4vw,68px)}
+.result .rnum{padding-inline:14px}
+@media(max-width:900px){.result{grid-template-columns:1fr 1fr}.result .rnum:nth-child(3){grid-column:1/-1;border-left:0}}
+@media(max-width:560px){.result{grid-template-columns:1fr}.result .rnum+.rnum{border-left:0}}
