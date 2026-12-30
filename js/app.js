@@ -195,8 +195,9 @@
       media.addEventListener("error", fallback); media.addEventListener("load", function () { if (media.naturalWidth <= 120) fallback(); });
       media.src = base + "oar2.jpg";
     } else {
-      media = h("video", { preload: "metadata", playsinline: "", muted: "", tabindex: "-1", "aria-hidden": "true", src: src + "#t=1.3" }); // 1.3s: past the fade-in, so the thumbnail is not washed out
-      media.addEventListener("error", function () { card.remove(); });
+      // Small preview image from videos/posters; if there is none for this file, show a frame of the video instead
+      media = h("img", { class: "ytthumb", alt: "", loading: "lazy", decoding: "async", src: src.replace("videos/", "videos/posters/").replace(".mp4", ".webp") });
+      media.addEventListener("error", function () { media.replaceWith(h("video", { preload: "metadata", playsinline: "", tabindex: "-1", "aria-hidden": "true", src: src + "#t=1.3" })); });
     }
     var play = h("button", { class: "play", type: "button", "aria-label": "Play " + title + (results ? ", " + results : "") + " (" + tier + " example " + n + ")" });
     play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
