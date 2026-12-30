@@ -19,3 +19,6 @@ Preview images: `videos/posters/<video name>.webp` (optional, loads much faster 
 Up to 12 per group. Numbers can skip. A tier with no files is hidden automatically.
 Client logos (Trusted by strip): upload `clientlogo1` … `clientlogo16` to `logos/` (.png, .webp, .jpg or .svg, lowercase). To use more than 16, raise `LOGO_COUNT` in `js/app.js`. Missing numbers are skipped.
 The older `tier*-sample-*.mp4` and `premium-sample-*.mp4` files are no longer used and can be deleted.
+
+## Hero wall
+`js/hero.js` draws the moving wall behind the hero. `assets/hero/wall.mp4` (desktop), `wall-s.mp4` (phones) and `wall.webp` (still) each hold 18 clips in a 6 x 3 sheet.
