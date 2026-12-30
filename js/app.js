@@ -155,8 +155,7 @@
   $$(".tabs button").forEach(function (b) {
     b.addEventListener("click", function () {
       $$(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b); });
-      $("#tab-shorts").hidden = b.dataset.tab === "long"; $("#tab-long").hidden = b.dataset.tab !== "long";
-      $$(".tier").forEach(function (t) { t.classList.toggle("off", t.dataset.tier !== b.dataset.tab); if (t.dataset.tier === b.dataset.tab) t.classList.add("in"); });
+      $("#tab-shorts").hidden = b.dataset.tab !== "shorts"; $("#tab-long").hidden = b.dataset.tab !== "long";
       if (b.dataset.tab === "long") $$("#tab-long iframe").forEach(function (f) { if (f.dataset.src && f.src.indexOf("about:blank") === 0) f.src = f.dataset.src; });
     });
   });
@@ -238,7 +237,7 @@
   var groups = $$(".vgrid[data-prefix]");
   Promise.all(groups.map(function (g) { return loadGroup(g, false); }).concat([loadGroup($("#lglocal"), true)])).then(function (counts) {
     var shorts = 0;
-    groups.forEach(function (g, i) { shorts += counts[i]; if (!counts[i]) { var t = g.closest(".tier"), tb = $('.tabs [data-tab="' + t.dataset.tier + '"]'); t.hidden = true; if (tb) tb.hidden = true; } });
+    groups.forEach(function (g, i) { shorts += counts[i]; if (!counts[i]) g.closest(".tier").hidden = true; });
     var longLocal = counts[counts.length - 1];
     if (longLocal) $("#lgdrive").hidden = true; else $("#lglocal").hidden = true;
     if (!shorts) $("#noex").hidden = false;
@@ -252,9 +251,10 @@
       var name = r[0] || "Client";
       var av = r[3] ? h("img", { class: "rav", src: r[3], alt: "", width: 46, height: 46 }) : h("span", { class: "rav", text: String(name).trim().charAt(0).toUpperCase() || "M" });
       box.appendChild(h("article", { class: "card rev" },
+        h("div", { class: "revbar" }, h("i"), h("i"), h("i")),
         h("div", { class: "revin" },
           h("div", { class: "revtop" }, av, h("div", {}, h("b", { text: name }), h("small", { text: r[4] || "Discord" }))),
-          h("div", { class: "revstars" }, h("span", { class: "stars", text: stars })),
+          h("div", { class: "revstars" }, h("span", { class: "stars", text: stars }), h("span", { class: "revscore", text: r[1] + "/5" })),
           h("p", { text: r[2] }))));
     });
     var prev = $("#rPrev"), next = $("#rNext"), fill = $("#rbarFill");
@@ -276,7 +276,7 @@
 
   /* ---------- store state ---------- */
   var config = { paypal: false, paypalClientId: "", storeOpen: true, taxRate: 0.15 };
-  var catalog = [], filter = "short", loaded = false;
+  var catalog = [], filter = "all", loaded = false;
   var cart = store.get("ml_cart_v1", []);
   if (!Array.isArray(cart)) cart = [];
   var cust = store.get("ml_cust", { name: "", email: "", discord: "", notes: "" });
@@ -377,7 +377,7 @@
     var minus = h("button", { type: "button", "aria-label": "Decrease", text: "−", onclick: function () { set(Number(inp.value) - 1); } });
     var plus = h("button", { type: "button", "aria-label": "Increase", text: "+", onclick: function () { set(Number(inp.value) + 1); } });
     inp.addEventListener("change", function () { set(inp.value); });
-    return { el: h("div", { class: "qty" }, minus, inp, plus), set: set, get: function () { return Math.max(1, Math.min(max, Math.floor(Number(inp.value)) || 1)); } };
+    return { el: h("div", { class: "qty" }, minus, inp, plus), get: function () { return Math.max(1, Math.min(max, Math.floor(Number(inp.value)) || 1)); } };
   }
   function rangeCtl(val, min, max, onInput, onCommit) {
     var out = h("output", { text: val + " min" });
@@ -396,58 +396,60 @@
     $("#notice").textContent = "";
     if (!open) $("#notice").appendChild(h("div", { class: "notice", text: "Store is closed. Check back soon or message us on Discord." }));
     else if (!config.paypal) $("#notice").appendChild(h("div", { class: "notice", text: "Checkout is being set up. Order on Discord." }));
-    var list = catalog.filter(function (p) { return p.cat === filter; });
+    // Bulk deals: prices come from BULK, savings are worked out against the single price. Tapping a deal adds it to the cart.
+    if (filter === "all" || filter === "short") {
+      var deals = h("div", { class: "bulk card", role: "group", "aria-label": "Bulk pricing" },
+        h("div", { class: "bulk-head" }, h("span", { class: "tag", text: "Bulk discount" }), h("h3", { text: "Buy more, pay less" }), h("p", { text: "Tap a deal to add it to your cart." })));
+      ["t1", "t2", "t3"].forEach(function (sku) {
+        var p = prod(sku), b = BULK[sku]; if (!p) return;
+        var row = h("div", { class: "bulk-deals" });
+        var low = Math.min.apply(null, b.bundles.map(function (d) { return d[1] / d[0]; })); // highlight the lowest price per short
+        b.bundles.forEach(function (d) {
+          var save = r2(b.base * d[0] - d[1]), best = d[1] / d[0] === low;
+          row.appendChild(h("button", { class: "bulk-deal" + (best ? " best" : ""), type: "button", disabled: !open, "aria-label": "Add " + d[0] + " " + p.name + "s for $" + d[1] + ", save $" + save, onclick: function (e) { addToCart(sku, d[0], false); var b = e.currentTarget; b.classList.add("picked"); setTimeout(function () { b.classList.remove("picked"); }, 1300); } },
+            h("span", { class: "bd-n", text: d[0] + " shorts" }), h("b", { text: "$" + d[1] }),
+            h("span", { class: "bd-e", text: usd(d[1] / d[0]) + " each" }), h("span", { class: "bd-s", text: "Save $" + save })));
+        });
+        deals.appendChild(h("div", { class: "bulk-row" }, h("div", { class: "bulk-name" }, h("b", { text: p.name.replace(/ Short$/, "") }), h("small", { text: usd(b.base) + " each normally" })), row));
+      });
+      $("#notice").appendChild(deals);
+    }
+    var list = catalog.filter(function (p) { return filter === "all" || p.cat === filter; });
+    var HEADS = { short: ["Shorts", "One video at a time"], long: ["Long-form and trailers", "Full YouTube edits and server trailers"], pack: ["Packages", "Shorts plus account management"] }, lastCat = "";
     function trailer() {
       g.appendChild(h("article", { class: "card glow prod rv in half", style: "--i:" + g.children.length },
-        h("h3", { text: "Server Trailer" }),
+        h("div", { class: "cat", text: "Custom" }), h("h3", { text: "Server Trailer" }),
         h("div", { class: "price" }, "$20+", h("small", { text: "/ video" })),
         h("ul", {}, h("li", { text: "1–5 minute trailer" }), h("li", { text: "Animations included" }), h("li", { text: "1 revision, 2–3 day turnaround" })),
         h("a", { class: "btn alt", href: "#contact", "data-plan": "Server Trailer", text: "Request a quote", onclick: function () { $("#plan").value = "Server Trailer"; } })));
     }
-    // Segmented choice inside a card, such as 1 / 10 / 20 / 30 shorts
-    function picks(label, opts, on) {
-      var row = h("div", { class: "picks", role: "group", "aria-label": label });
-      opts.forEach(function (o) { o.el = h("button", { type: "button", "aria-pressed": "false", onclick: function () { on(o); } }, h("b", { text: o.t }), h("small", { text: o.s })); row.appendChild(o.el); });
-      return { el: row, mark: function (v) { opts.forEach(function (o) { o.el.setAttribute("aria-pressed", o.v === v); }); } };
-    }
-    function points(p, skip) { var u = h("ul"); (p.points || []).forEach(function (t) { if (!skip || !skip.test(t)) u.appendChild(h("li", { text: t })); }); return u; }
-    function shell(hot, half, kids) {
-      var c = h("article", { class: "card glow prod rv in" + (hot ? " hot" : "") + half, style: "--i:" + g.children.length });
-      kids.forEach(function (k) { if (k) c.appendChild(k); }); g.appendChild(c); enhance(c);
-    }
-    // Packages: one card per tier with a 5 or 10 shorts choice, made from names like "Growth: 5x Tier One"
-    function packCards(items) {
-      var by = {}, order = [];
-      items.forEach(function (p) { var m = /(\d+)x (.+)$/.exec(p.name); if (!m) { single(p); return; } if (!by[m[2]]) { by[m[2]] = []; order.push(m[2]); } by[m[2]].push({ v: p.sku, t: m[1] + " shorts", s: "$" + p.price, p: p, n: Number(m[1]) }); });
-      order.forEach(function (tier) {
-        var opts = by[tier].sort(function (a, b) { return a.n - b.n; }), cur = opts[0], price = h("div", { class: "price" });
-        var pk = picks("Package size", opts, function (o) { cur = o; show(); });
-        function show() { price.textContent = usd(cur.p.price); price.appendChild(h("small", { text: usd(cur.p.price / cur.n) + " per short" })); pk.mark(cur.v); }
-        show();
-        var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(cur.p.sku, 1, false); added(add); } });
-        shell(false, " third", [h("h3", { text: tier + " package" }), price, h("ul", {}, h("li", { text: tier + " shorts" }), h("li", { text: "Account management included" })), pk.el, h("div", { class: "buy" }, add)]);
-      });
-    }
-    function single(p) {
-      var isLong = p.cat === "long", bulk = BULK[p.sku] && BULK[p.sku].bundles, price = h("div", { class: "price" }), pk = null;
-      function show(n) {
-        var total = bulk && n > 1 ? bulkShortsPrice(p.sku, n) : r2(p.price * n);
-        if (total == null) total = r2(p.price * n);
-        price.textContent = usd(isLong ? p.price : total);
-        price.appendChild(h("small", { text: isLong || n === 1 ? p.per || "/ pack" : usd(total / n) + " per short" }));
-        if (pk) pk.mark(n);
+    var ORDER = ["short", "long", "pack"];
+    list = list.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return ORDER.indexOf(a[0].cat) - ORDER.indexOf(b[0].cat) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    list.forEach(function (p) {
+      if (p.cat !== lastCat) {
+        if (lastCat === "long") trailer();
+        if (filter === "all" && HEADS[p.cat]) g.appendChild(h("div", { class: "phead" }, h("h3", { text: HEADS[p.cat][0] }), h("p", { text: HEADS[p.cat][1] })));
+        lastCat = p.cat;
       }
-      var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100, show);
-      if (bulk && bulk.length) pk = picks("How many shorts", [{ v: 1, t: "1", s: "$" + p.price }].concat(bulk.map(function (d) { return { v: d[0], t: String(d[0]), s: "$" + d[1] }; })), function (o) { q.set(o.v); });
-      show(1);
+      var isLong = p.cat === "long";
+      var q = isLong ? rangeCtl(10, 1, maxMinutes(p)) : qtyCtl(1, p.max || 100);
       var vo = p.vo > 0 ? h("input", { type: "checkbox" }) : null;
+      var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
+      var bulk = BULK[p.sku] && BULK[p.sku].bundles;
+      if (bulk && bulk.length) pts.appendChild(h("li", { text: "Cheaper per short from 10 (see deals above)" }));
       var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); added(add); } });
-      shell(p.hot, isLong ? " half" : "", [p.hot ? h("span", { class: "tag ribbon", text: "Most booked" }) : null, h("h3", { text: p.name.replace(/ Short$/, "") }), price, points(p, vo ? /human voiceover|bulk/i : /bulk/i),
+      var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : "") + (isLong ? " half" : p.cat === "pack" ? " third" : ""), style: "--i:" + g.children.length },
+        p.hot ? h("span", { class: "tag ribbon", text: "Most booked" }) : null,
+        h("div", { class: "cat", text: CAT[p.cat] || p.cat }),
+        h("h3", { text: p.name }),
+        h("div", { class: "price" }, usd(p.price), h("small", { text: p.per || "/ pack" })),
+        pts,
         vo ? h("label", { class: "vo" }, vo, h("span", { text: "Human voiceover +" + usd(p.vo) + (isLong ? " per min" : " each") })) : null,
-        pk && pk.el, isLong ? h("div", { class: "qlab", text: "Minutes of raw footage (max 600)" }) : null, h("div", { class: "buy" + (isLong ? " long" : "") }, q.el, add)]);
-    }
-    if (filter === "pack") packCards(list); else list.forEach(single);
-    if (filter === "long") trailer();
+        isLong ? h("div", { class: "qlab", text: "Minutes of raw footage (max 600)" }) : null,
+        h("div", { class: "buy" + (isLong ? " long" : "") }, q.el, add));
+      g.appendChild(card); enhance(card);
+    });
+    if (lastCat === "long") trailer();
     if (!list.length) g.appendChild(h("div", { class: "storemsg card", style: "grid-column:1/-1", text: "Nothing here yet." }));
   }
   async function loadStore() {
