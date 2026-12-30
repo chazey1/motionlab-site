@@ -46,8 +46,9 @@
   var usd = function (n) { return "$" + Number(n).toFixed(2); };
   var okEmail = function (s) { return /^\S+@\S+\.\S+$/.test(s); };
   var toastT;
-  function toast(msg) {
-    var t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  function toast(msg, label, act) {
+    var t = $("#toast"); t.textContent = msg; t.classList.toggle("act", !!label);
+    if (label) t.appendChild(h("button", { type: "button", text: label, onclick: function () { t.classList.remove("on"); act(); } })); t.classList.add("on");
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("on"); }, 3200);
   }
   async function api(path, body) {
@@ -355,6 +356,10 @@
     $("#cartTotalBtn").textContent = usd(L.subtotal);
     return L;
   }
+  function added(b) { // the button itself says it worked, then goes back
+    if (!b || b.dataset.busy) return; var t = b.textContent, w = b.offsetWidth; b.dataset.busy = "1"; b.style.minWidth = w + "px"; b.textContent = "Added ✓"; b.classList.add("added");
+    setTimeout(function () { b.textContent = t; b.classList.remove("added"); b.style.minWidth = ""; delete b.dataset.busy; }, 1300);
+  }
   function addToCart(sku, qty, vo) {
     var p = prod(sku); if (!p) return;
     qty = Math.max(1, Math.floor(qty) || 1); vo = !!(vo && p.vo > 0);
@@ -362,7 +367,7 @@
     if (hit) hit.qty = Math.min(p.max || 100, (Number(hit.qty) || 0) + qty); else cart.push({ sku: sku, qty: Math.min(p.max || 100, qty), vo: vo });
     saveCart(); syncCart(); renderDrawer();
     var cc = $("#cartCount"); cc.animate && cc.animate([{ transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 280 });
-    toast("Added " + p.name + " to your cart");
+    toast(qty > 1 ? "Added " + qty + " × " + p.name : "Added " + p.name, "View cart", function () { openDrawer("cart"); });
   }
 
   /* ---------- store UI ---------- */
@@ -401,7 +406,7 @@
         var low = Math.min.apply(null, b.bundles.map(function (d) { return d[1] / d[0]; })); // highlight the lowest price per short
         b.bundles.forEach(function (d) {
           var save = r2(b.base * d[0] - d[1]), best = d[1] / d[0] === low;
-          row.appendChild(h("button", { class: "bulk-deal" + (best ? " best" : ""), type: "button", disabled: !open, "aria-label": "Add " + d[0] + " " + p.name + "s for $" + d[1] + ", save $" + save, onclick: function () { addToCart(sku, d[0], false); } },
+          row.appendChild(h("button", { class: "bulk-deal" + (best ? " best" : ""), type: "button", disabled: !open, "aria-label": "Add " + d[0] + " " + p.name + "s for $" + d[1] + ", save $" + save, onclick: function (e) { addToCart(sku, d[0], false); var b = e.currentTarget; b.classList.add("picked"); setTimeout(function () { b.classList.remove("picked"); }, 1300); } },
             h("span", { class: "bd-n", text: d[0] + " shorts" }), h("b", { text: "$" + d[1] }),
             h("span", { class: "bd-e", text: usd(d[1] / d[0]) + " each" }), h("span", { class: "bd-s", text: "Save $" + save })));
         });
@@ -432,7 +437,7 @@
       var pts = h("ul"); (p.points || []).forEach(function (t) { pts.appendChild(h("li", { text: t })); });
       var bulk = BULK[p.sku] && BULK[p.sku].bundles;
       if (bulk && bulk.length) pts.appendChild(h("li", { text: "Cheaper per short from 10 (see deals above)" }));
-      var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); } });
+      var add = h("button", { class: "btn", type: "button", text: "Add to cart", disabled: !open, onclick: function () { addToCart(p.sku, q.get(), vo && vo.checked); added(add); } });
       var card = h("article", { class: "card glow prod rv in" + (p.hot ? " hot" : "") + (isLong ? " half" : p.cat === "pack" ? " third" : ""), style: "--i:" + g.children.length },
         p.hot ? h("span", { class: "tag ribbon", text: "Most booked" }) : null,
         h("div", { class: "cat", text: CAT[p.cat] || p.cat }),
