@@ -108,6 +108,12 @@
   } else { $$(".rv").forEach(function (el) { el.classList.add("in"); }); }
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* ---------- splash text on the hero logo: add or edit lines here ---------- */
+  (function () {
+    var el = $("#splash"), L = ["2–3 day delivery!", "Shorts from $5!", "PayPal or card!", "Roblox too!", "Long-form too!", "60+ happy clients!"], i = 0;
+    if (!el || reduce) return;
+    setInterval(function () { if (document.hidden) return; i = (i + 1) % L.length; el.textContent = L[i]; }, 4200);
+  })();
   /* ---------- client logo marquee ----------
      Logos are read from /logos by name: clientlogo1 ... clientlogo16 (.png, .webp, .jpg, .jpeg or .svg, lowercase).
      Change LOGO_COUNT below if you add more. A missing logo is skipped automatically. */
@@ -818,6 +824,20 @@
     var co = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { runCount(x.target); co.unobserve(x.target); } }); }, { threshold: .6 });
     stats.forEach(function (b) { co.observe(b); });
   }
+  // client results: one pixel player per real player; they fill in while the number counts up, and hop on hover or tap
+  $$(".crowd").forEach(function (c) {
+    var n = +c.dataset.n, old = +c.dataset.old, box = c.closest(".rnum"), hot = $(".hot", box) || box.querySelector(".hot"), end = hot.textContent, suf = end.replace(/[0-9]/g, "");
+    for (var i = 0; i < n; i++) c.appendChild(h("i", { class: i < old ? "old" : ["", "b", "c", "", "b"][(i * 7 + (i >> 2)) % 5], style: "--n:" + i + ";--x:" + (i % 18) }));
+    if (reduce || !("IntersectionObserver" in window)) { c.classList.add("done"); return; }
+    var busy = true; hot.style.minWidth = hot.offsetWidth + "px";
+    function hop() { if (busy) return; busy = true; c.classList.add("hop"); setTimeout(function () { c.classList.remove("hop"); busy = false; }, 860); }
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; io.disconnect(); c.classList.add("go");
+      var t0 = 0, dur = n * 17 + 200;
+      requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); hot.textContent = Math.round(old + (n - old) * k) + (k < 1 ? "" : suf); if (k < 1) requestAnimationFrame(step); else { hot.textContent = end; setTimeout(function () { c.classList.add("done"); c.classList.remove("go"); busy = false; }, 250); } });
+    }, { threshold: .5 });
+    io.observe(box); box.addEventListener("pointerenter", hop); box.addEventListener("click", hop);
+  });
   // sticky nav state, hero parallax
   var nav = $("#nav"), heroEl = $(".hero"), heroIn = $(".hero .inner"), ticking = false;
   function onScroll() {
