@@ -836,7 +836,7 @@ section>.wrap,.stats>.wrap,footer>.wrap{position:relative;z-index:1}
 @keyframes srvin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* light mode versions of the logo strip, server list and chat */
 :root[data-theme="light"] .trust{background:var(--bg)}
-:root[data-theme="light"] .logo-tile{background:#3a1a20}
+:root[data-theme="light"] .logo-tile{background:#fff;border-color:var(--bd)}
 :root[data-theme="light"] .mp{background-color:#ffddd0;background-image:url(../assets/dirt-light.png);box-shadow:none}
 :root[data-theme="light"] .srv{background:rgba(255,255,255,.72);color:#6f4f54}
 :root[data-theme="light"] .srv.me{background:#fff;border-color:#1d080b}
@@ -852,3 +852,4 @@ section>.wrap,.stats>.wrap,footer>.wrap{position:relative;z-index:1}
 :root[data-theme="light"] .help-m b,:root[data-theme="light"] .help-err{color:#d3152a}:root[data-theme="light"] .help-m a{color:#1c56b8}
 :root[data-theme="light"] .help-field input,:root[data-theme="light"] .help-field textarea,:root[data-theme="light"] .help-send input{background:#fff;color:#1d080b;caret-color:#1d080b;border-color:#1d080b}
 :root[data-theme="light"] .help-field input:focus,:root[data-theme="light"] .help-field textarea:focus,:root[data-theme="light"] .help-send input:focus{border-color:var(--red)}
+.logo-tile{background:#171415;border:2px solid #2b2627}

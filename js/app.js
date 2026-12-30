@@ -87,22 +87,17 @@
 
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* ---------- client logo marquee ----------
-     Logos are read from /logos by name: clientlogo1 ... clientlogo16 (.png, .webp, .jpg, .jpeg or .svg, lowercase).
-     Change LOGO_COUNT below if you add more. A missing logo is skipped automatically. */
+     To add a client, put the logo in /logos and add its file name here. */
   (function () {
-    var LOGO_COUNT = 16, EXT = ["png", "webp", "jpg", "jpeg", "svg"];
-    function tile(n, dup) {
-      var i = 0, img = h("img", { alt: dup ? "" : "Client " + n, decoding: "async", draggable: "false" });
-      var t = h("div", { class: "logo-tile", "aria-hidden": dup ? "true" : null }, img);
-      img.addEventListener("error", function () { i++; if (i < EXT.length) img.src = "logos/clientlogo" + n + "." + EXT[i]; else t.style.display = "none"; });
-      img.src = "logos/clientlogo" + n + "." + EXT[0];
-      return t;
-    }
-    function fill(track, reverse, dupAll) {
-      for (var set = 0; set < 2; set++) for (var k = 1; k <= LOGO_COUNT; k++) track.appendChild(tile(reverse ? LOGO_COUNT + 1 - k : k, dupAll || set > 0));
-      track.style.animationDuration = Math.max(40, LOGO_COUNT * 4) + "s";
-    }
-    fill($("#logos"), false, false);
+    var LOGOS = ["clientlogo1.webp", "clientlogo2.webp", "clientlogo3.webp", "clientlogo4.webp", "clientlogo5.webp", "clientlogo6.webp", "clientlogo7.webp", "clientlogo8.webp", "clientlogo9.webp", "clientlogo10.webp", "clientlogo11.webp", "clientlogo12.webp", "clientlogo13.webp", "clientlogo14.webp", "clientlogo15.webp", "clientlogo16.webp"], track = $("#logos");
+    if (!track) return;
+    for (var set = 0; set < 2; set++) LOGOS.forEach(function (f, i) {
+      var img = h("img", { alt: set ? "" : "Client " + (i + 1), draggable: "false", src: "logos/" + f });
+      var t = h("div", { class: "logo-tile", "aria-hidden": set ? "true" : null }, img);
+      img.addEventListener("error", function () { t.remove(); });
+      track.appendChild(t);
+    });
+    track.style.animationDuration = Math.max(40, LOGOS.length * 4) + "s";
   })();
 
   /* ---------- work: tabs + click-to-play videos ---------- */
