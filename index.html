@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <title>MotionLab | Minecraft Server Marketing</title>
-<link rel="stylesheet" href="css/styles.css?v=40">
+<link rel="stylesheet" href="css/styles.css?v=41">
 <link rel="stylesheet" href="css/responsive-fix.css?v=2">
 <script>
 (function(){var d=document.documentElement;d.className="";try{var t=localStorage.getItem("ml_theme");d.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}})();
@@ -59,7 +59,7 @@
   <div class="shade"></div>
   <div class="wrap inner">
     <span class="tag">★ 4.9 rated · 60+ happy clients</span>
-    <h1 class="herologo"><img src="logo-hero.png?v=2" width="1400" height="323" alt="MotionLab" fetchpriority="high"><span class="splash" aria-hidden="true"><b id="splash">2–3 day delivery!</b></span></h1>
+    <h1 class="herologo"><img src="logo-hero.png?v=2" width="1400" height="323" alt="MotionLab" fetchpriority="high"></h1>
     <p class="tagline">Edits that make your server worth joining.</p>
     <p class="sub">Shorts, long-form and trailers for Minecraft servers and creators.</p>
     <div class="actions">
@@ -75,31 +75,44 @@
   <div class="lab"><span class="tag">Trusted by</span></div>
   <div class="strip"><div class="track" id="logos"></div></div>
 </div>
+<!-- SERVER LIST: MotionLab first, then client results. data-count is the number that counts up. -->
 <div class="mp">
-  <div class="wrap">
-    <a class="srv" href="https://discord.gg/motionlab" target="_blank" rel="noopener" aria-label="Join the MotionLab Discord. 60+ happy clients, rated 4.9 from 45 reviews, shorts from $5, delivered in 2 to 3 days.">
+  <div class="wrap" role="list" aria-label="MotionLab and client server results">
+    <div role="listitem"><a class="srv me" href="https://discord.gg/motionlab" target="_blank" rel="noopener" aria-label="Join the MotionLab Discord. 60+ happy clients, rated 4.9 from 45 reviews, shorts from $5, delivered in 2 to 3 days.">
       <span class="srv-ic"><img src="assets/logo-icon.png" alt="" width="96" height="96"><i></i></span>
       <span class="srv-tx"><b>MotionLab</b>
         <span>Shorts from <em class="g">$5</em>, delivered in <em class="y">2–3 days</em></span>
         <span>Rated <em class="r">4.9★</em> from 45 reviews</span></span>
       <span class="srv-on"><span><em>60+</em> happy clients</span><i class="ping"><u></u><u></u><u></u><u></u><u></u></i></span>
-    </a>
+    </a></div>
+    <div class="srv" role="listitem">
+      <span class="srv-ic"><img src="assets/srv-unstable.webp" alt="" width="96" height="96"></span>
+      <span class="srv-tx"><b>Unstable Realms</b>
+        <span>Used to have <em class="r">3–5 players</em></span>
+        <span>Now over <em class="g">70 online</em></span></span>
+      <span class="srv-on"><span><em data-count="70" data-suf="+">70+</em> online</span><i class="ping"><u></u><u></u><u></u><u></u><u></u></i></span>
+    </div>
+    <div class="srv" role="listitem">
+      <span class="srv-ic"><img src="assets/srv-dough.png" alt="" width="96" height="96"></span>
+      <span class="srv-tx"><b>DoughVanilla</b>
+        <span>Started with <em class="r">0 players</em></span>
+        <span>Grew to <em class="g">35 online</em></span></span>
+      <span class="srv-on"><span><em data-count="35" data-suf="">35</em> online</span><i class="ping"><u></u><u></u><u></u><u></u><u></u></i></span>
+    </div>
+    <div class="srv" role="listitem">
+      <span class="srv-ic"><img src="assets/srv-anchor.png" alt="" width="96" height="96"></span>
+      <span class="srv-tx"><b>AnchorVanilla</b>
+        <span>Shop survival server</span>
+        <span><em class="g">51 players</em> at launch</span></span>
+      <span class="srv-on"><span><em data-count="51" data-suf="">51</em> online</span><i class="ping"><u></u><u></u><u></u><u></u><u></u></i></span>
+    </div>
   </div>
 </div>
 
-<!-- CLIENT RESULTS: one .rnum panel per server. Quote comes from Vic's review in js/reviews.js -->
+<!-- CLIENT QUOTE: from Vic's review in js/reviews.js -->
 <section id="results" class="results">
   <div class="wrap">
-    <article class="card result rv" aria-label="Client results">
-      <div class="rnum"><span class="tag">Unstable Realms</span>
-        <div class="jump"><span class="sr">From 3 to 5 players to over 70</span><b aria-hidden="true">3–5</b><i aria-hidden="true">→</i><b class="hot" aria-hidden="true">70+</b></div>
-        <small>Players online</small><div class="crowd" data-n="70" data-old="5" aria-hidden="true"></div></div>
-      <div class="rnum"><span class="tag">DoughVanilla</span>
-        <div class="jump"><span class="sr">From 0 to 35 players</span><b aria-hidden="true">0</b><i aria-hidden="true">→</i><b class="hot" aria-hidden="true">35</b></div>
-        <small>Players online</small><div class="crowd" data-n="35" data-old="0" aria-hidden="true"></div></div>
-      <div class="rnum"><span class="tag">AnchorVanilla</span>
-        <div class="jump"><span class="sr">51 players</span><b class="hot" aria-hidden="true">51</b></div>
-        <small>Players at launch</small><div class="crowd" data-n="51" data-old="0" aria-hidden="true"></div></div>
+    <article class="card result rv" aria-label="Client review">
       <div class="rquote"><span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
         <blockquote>“The shorts performed really well and brought a huge number of new players to my server.”</blockquote>
         <p>Vic, server owner</p>
@@ -283,6 +296,6 @@
 <script src="js/leaves.js?v=1"></script>
 <script src="js/reviews.js?v=2"></script>
 <script src="js/work.js?v=4"></script>
-<script src="js/app.js?v=40"></script>
+<script src="js/app.js?v=41"></script>
 </body>
 </html>
