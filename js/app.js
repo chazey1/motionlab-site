@@ -169,8 +169,10 @@
   function addShortYT(g, info, tier) {
     var results = [info.views, info.players].filter(Boolean).join(" · "), title = info.server || tier, label = title + (results ? ", " + results : "") + " (" + tier + ")";
     var base = "https://i.ytimg.com/vi/" + info.yt + "/", img = h("img", { class: "ytthumb", alt: "", loading: "lazy", decoding: "async" });
-    img.addEventListener("error", function () { if (img.src.indexOf("hqdefault") < 0) img.src = base + "hqdefault.jpg"; });
-    img.src = base + "oardefault.jpg";
+    // oar2 is the vertical frame; YouTube serves a 120px grey image when a size is missing
+    var fallback = function () { if (img.src.indexOf("hqdefault") < 0) img.src = base + "hqdefault.jpg"; };
+    img.addEventListener("error", fallback); img.addEventListener("load", function () { if (img.naturalWidth <= 120) fallback(); });
+    img.src = base + "oar2.jpg";
     var play = h("button", { class: "play", type: "button", "aria-label": "Play " + label });
     play.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>';
     var frame = h("div", { class: "vframe" }, img, play);
