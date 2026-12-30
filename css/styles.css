@@ -870,3 +870,4 @@ footer small{font:500 14px var(--body);letter-spacing:0;text-transform:none}
 section{padding:clamp(52px,6.5vw,84px) 0}
 @media(max-width:560px){.stat,.stat:nth-child(n){border:0}.chips2{gap:6px}.chip{padding:10px 14px}}
 @media(max-width:560px){#filters .chip{padding:10px 11px;font-size:13.5px}}
+@media(max-width:560px){#filters{display:flex!important;flex-wrap:nowrap;justify-content:center;width:100%;overflow:visible}#filters .chip{flex:0 1 auto;white-space:nowrap}}
