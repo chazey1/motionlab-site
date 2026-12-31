@@ -93,7 +93,8 @@
     ready = true; size(); t0 = last = performance.now(); box.classList.add("live"); wake();
     var con = navigator.connection || {}; if (reduce || con.saveData) return;
     vid = document.createElement("video"); vid.muted = vid.defaultMuted = vid.loop = vid.playsInline = true; vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.preload = "auto";
-    vid.src = window.innerWidth < 900 ? "assets/hero/wall-s.mp4?v=2" : "assets/hero/wall.mp4?v=2";
+    var cdn = window.ML_MEDIA || ""; if (cdn) vid.crossOrigin = "anonymous"; // the wall needs permission to read a video from another site
+    vid.src = cdn + (window.innerWidth < 900 ? "assets/hero/wall-s.mp4?v=2" : "assets/hero/wall.mp4?v=2");
     vid.className = "hsrc"; box.appendChild(vid); wake();
     // phones that block autoplay start it on the first touch
     ["touchstart", "click"].forEach(function (e) { window.addEventListener(e, wake, { once: true, passive: true }); });

@@ -176,7 +176,7 @@
   }
   function loadGroup(g, wide) {
     var prefix = g.dataset.prefix, label = g.dataset.label || "Example", urls = [];
-    for (var i = 1; i <= MAXV; i++) { var o = (window.ML_WORK || {})[prefix + i]; urls.push("videos/" + (o && o.file || prefix + i) + ".mp4"); }
+    for (var i = 1; i <= MAXV; i++) { var o = (window.ML_WORK || {})[prefix + i]; urls.push((window.ML_MEDIA || "") + "videos/" + (o && o.file || prefix + i) + ".mp4"); }
     var yt = urls.map(function (u, i) { var w = (window.ML_WORK || {})[prefix + (i + 1)]; return !wide && w && w.yt ? w : null; });
     return Promise.all(urls.map(function (u, i) { return yt[i] ? true : exists(u); })).then(function (ok) {
       var n = 0; urls.forEach(function (u, i) { if (ok[i]) { n++; if (wide) addVideo(g, u, label + " " + (i + 1), wide); else addShort(g, u, (window.ML_WORK || {})[prefix + (i + 1)], label, i + 1); } });

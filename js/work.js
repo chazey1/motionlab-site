@@ -1,3 +1,7 @@
+/* Where the videos load from. "" = this website. To use a CDN, put its address here with a / at the end,
+   e.g. "https://motionlab-site.pages.dev/". It must have the same /videos and /assets/hero folders. */
+window.ML_MEDIA="";
+
 /* Labels for the example shorts. Key = video file name without .mp4.
    server: shown as the card title. views / players: optional results, shown under it.
    Only add real numbers, e.g. views: "26K+ views", players: "5 to 25+ players".
